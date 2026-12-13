@@ -25,6 +25,40 @@ function polygon([x,y],meters,key,color,height){
  ring.push(ring[0])
  return {type:'Feature',properties:{key,color,height},geometry:{type:'Polygon',coordinates:[ring]}}
 }
+// Distância de grande círculo em km. Sem modelo de cobertura.
+function distanceKm([x,y],[lon,lat]){
+ const rad=Math.PI/180
+ const a=Math.sin((lat-y)*rad/2)**2+
+  Math.cos(y*rad)*Math.cos(lat*rad)*Math.sin((lon-x)*rad/2)**2
+ return 12742*Math.asin(Math.sqrt(Math.min(1,a)))
+}
+const lossDb=(f,d)=>32.4+20*Math.log10(f)+20*Math.log10(d)
+let probePoint,marker
+function readPoint(){
+ if(!probePoint)return
+ let nearest,d=Infinity
+ for(const group of points.values()){
+  const distance=distanceKm(probePoint,group[0])
+  if(distance<d){nearest=group;d=distance}
+ }
+ const format=n=>n.toFixed(1).replace('.',',')
+ const lines=['Consulta · '+probePoint.slice().reverse().map(n=>n.toFixed(5)).join(', ')]
+ if(nearest){
+  lines.push(nearest.map(r=>r[2]+' '+r[3]).join(' / '),
+   (d<1?Math.round(d*1000)+' m':format(d)+' km')+' até o ponto cadastrado mais próximo')
+  if(d>$('radius').value && $('sim').checked)
+   lines.push('Fora do raio escolhido para todos os registros filtrados.')
+  if(d<0.01)lines.push('Distância curta demais para esta simulação.')
+  else for(const f of new Set(nearest.flatMap(r=>r[4].map(pair=>pair[1]))))
+   lines.push(f.replace('.',',')+' MHz · '+format(lossDb(mhz(f),d))+' dB de perda')
+ }else lines.push('Sem registros para comparar com estes filtros.')
+ $('reading').textContent=lines.join('\n')
+}
+function armProbe(active){
+ $('probe').setAttribute('aria-pressed',String(active))
+ $('probe').textContent=active?'Clique no mapa · cancelar':'Consultar ponto no mapa'
+ map.getCanvas().style.cursor=active?'crosshair':''
+}
 function draw(){
  points=new Map()
  $('list').replaceChildren()
@@ -49,13 +83,19 @@ function draw(){
  renderLayers()
 }
 function renderLayers(){
+ readPoint()
  $('radius').disabled=!$('sim').checked
  $('km').textContent=$('radius').value.replace('.',',')
  if(!ready)return
  const pins=[],disks=[]
  for(const [key,group] of points){
   const c=group.length>1?shared:colors[group[0][2]]
-  pins.push(polygon(group[0],48,key,c,330))
+  // Base, mastro, painel e baliza são símbolos ampliados.
+  for(const [width,base,top,tint] of [[46,0,30,c],[14,30,280,c],[36,220,265,c],[19,280,313,'#f4fcff']]){
+   const part=polygon(group[0],width,key,tint,top)
+   part.properties.base=base
+   pins.push(part)
+  }
   if($('sim').checked)disks.push(polygon(group[0],1000*$('radius').value,key,c,0))
  }
  for(const [id,features] of [['pins',pins],['disks',disks]])map.getSource(id).setData({type:'FeatureCollection',features})
@@ -76,12 +116,49 @@ try{
  map.on('load',()=>{
   for(const id of ['disks','pins'])map.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
   map.addLayer({id:'area',source:'disks',type:'fill',paint:{'fill-color':['get','color'],'fill-opacity':.14}})
-  map.addLayer({id:'tower',source:'pins',type:'fill-extrusion',paint:{'fill-extrusion-color':['get','color'],'fill-extrusion-height':['get','height']}})
+  map.addLayer({id:'tower',source:'pins',type:'fill-extrusion',paint:{'fill-extrusion-color':['get','color'],'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','height']}})
   ready=true;renderLayers()
-  map.on('click','tower',e=>{show(e.features[0].properties.key);$('info').scrollIntoView({block:'nearest'})})
+  $('terrain').disabled=$('probe').disabled=false
+  $('terrain').onchange=()=>{
+   if($('terrain').checked && !map.getSource('dem')){
+    map.addSource('dem',{type:'raster-dem',encoding:'terrarium',tileSize:512,
+     tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],maxzoom:12,
+     attribution:'<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>'})
+   }
+   map.setTerrain($('terrain').checked?{source:'dem',exaggeration:1}:null)
+   if($('terrain').checked)map.easeTo({pitch:65})
+   $('terrainStatus').textContent='Elevação visual · Mapterhorn'
+  }
+  map.on('error',e=>{
+   if(e.sourceId==='dem' && $('terrain').checked){
+    $('terrain').checked=false
+    map.setTerrain(null)
+    $('terrainStatus').textContent='Relevo indisponível. Tente novamente.'
+   }
+  })
+  $('probe').onclick=()=>armProbe($('probe').getAttribute('aria-pressed')!=='true')
+  map.on('click',e=>{
+   if($('probe').getAttribute('aria-pressed')==='true'){
+    probePoint=e.lngLat.wrap().toArray()
+    marker??=new maplibregl.Marker({color:'#77ffe3'})
+    marker.setLngLat(probePoint).addTo(map)
+    armProbe(false)
+    readPoint()
+    $('reading').scrollIntoView({block:'nearest'})
+    return
+   }
+   const hit=map.queryRenderedFeatures(e.point,{layers:['tower']})[0]
+   if(hit){show(hit.properties.key);$('info').scrollIntoView({block:'nearest'})}
+  })
  })
  $('pitch').onclick=()=>map.easeTo({pitch:map.getPitch()>1?0:55})
- $('reset').onclick=()=>map.flyTo(view)
+ $('reset').onclick=()=>{
+  marker?.remove()
+  probePoint=null
+  armProbe(false)
+  $('reading').textContent='Escolha um ponto para consultar.'
+  map.flyTo(view)
+ }
 }catch(error){
  map=undefined
  $('map').textContent='Mapa indisponível. Consulte a lista de estações.'

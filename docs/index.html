@@ -12,6 +12,8 @@ select,button,#search{min-height:44px;font-size:16px}
 #clear{width:100%;color:#6effd7;background:#152638}
 #radius{width:100%}button:disabled{opacity:.55}
 @media(max-width:700px){aside{border-top:2px solid #6155af}h1{font-size:26px}}
+#probe{width:100%;color:#74ffe0}#probe[aria-pressed=true]{background:#74ffe0;color:#081428}
+#reading{margin:10px 0;padding:12px;background:#142437;border-left:3px solid #74ffe0;line-height:1.5;white-space:pre-line;font-size:14px}
 </style>
 <main id="map" aria-label="Mapa de Palmas"></main><aside>
 <b>◈ &nbsp; PALMAS / TO</b><h1>Sinal Brasil</h1><small id="date"></small>
@@ -24,8 +26,13 @@ select,button,#search{min-height:44px;font-size:16px}
 <label>Frequência TX (MHz)<select id="freq"><option value="">Todas as frequências</option></select></label>
 <button id="clear">Limpar filtros</button>
 <button id="pitch">Alternar 2D / 3D</button> <button id="reset">Ver cidade</button>
+<p><label><input type="checkbox" id="terrain" disabled> Relevo 3D · escala 1×</label><br>
+<small id="terrainStatus" role="status">Elevação visual · Mapterhorn</small></p>
+<button id="probe" disabled aria-pressed="false">Consultar ponto no mapa</button>
+<div id="reading" role="status">Escolha um ponto para calcular a distância até a estação filtrada mais próxima.</div>
+<small>Distância geográfica e perda teórica em espaço livre. O cálculo ignora relevo, prédios, potência e orientação. A cobertura permanece desconhecida.</small>
 <p><label><input type="checkbox" id="sim"> Mostrar raio de distância</label><br><small>Raio hipotético de <span id="km">1</span> km</small><br><input type="range" min=".2" max="5" step=".2" value="1" id="radius" aria-label="Raio em km"></p>
-<small>Os círculos mostram distância. Não preveem intensidade, obstáculos ou disponibilidade de sinal. Altura das colunas ilustrativa.</small>
+<small>Os círculos mostram distância. Não preveem intensidade, obstáculos ou disponibilidade de sinal. Torres esquemáticas, sem escala.</small>
 <p id="info" tabindex="-1" aria-live="polite">Selecione um ponto para consultar estações e frequências de transmissão.</p>
 <details><summary>Lista de estações</summary><div id="list"></div></details>
 <p><a href="https://informacoes.anatel.gov.br/paineis/outorga-e-licenciamento/estacoes-licenciadas">Fonte • Anatel SMP</a></p></aside>
