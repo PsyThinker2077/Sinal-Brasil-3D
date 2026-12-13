@@ -30,3 +30,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Relatórios de testes locais de interface
+/playwright-report/
+/test-results/

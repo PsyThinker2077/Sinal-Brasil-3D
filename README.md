@@ -12,7 +12,7 @@ Com Python 3 instalado, execute na raiz do repositório e abra [localhost:8000](
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-O mapa usa MapLibre GL JS e o mapa de fundo do OpenStreetMap pela internet. Filtre por operadora e geração de rede. Selecione uma coluna ou abra a lista de estações para consultar identificadores e frequências de transmissão em MHz. Alterne entre 2D e 3D para mudar a perspectiva.
+O mapa usa MapLibre GL JS e o mapa de fundo do OpenStreetMap pela internet. Busque parte do número de uma estação e combine operadora, geração e frequência TX. A geração e a frequência precisam ocorrer no mesmo par. Use **Limpar filtros** para restaurar a lista. Selecione uma coluna ou abra a lista de estações para consultar identificadores e frequências de transmissão em MHz. Alterne entre 2D e 3D para mudar a perspectiva.
 
 **Como interpretar os dados** — A altura das colunas é ilustrativa. Um ponto pode reunir várias estações. Os círculos representam distância horizontal aproximada. A existência de uma estação licenciada não comprova recepção no endereço. A falta de pontos também não comprova uma área sem sinal.
 
@@ -51,3 +51,9 @@ Inclua fonte e teste reproduzível no pull request. Revise este README e o `.git
 ## Licenças
 
 O repositório foi iniciado com a [licença MIT](LICENSE). O código importado do piloto de Palmas mantém a [licença Apache 2.0](LICENSE-APACHE). Dados, mapas e dependências seguem os termos de suas respectivas fontes.
+
+## Etapa 02 · Conferência do piloto
+
+No recorte de 13/12/2026, há 204 registros em 190 posições. O verde identifica mais de um registro na mesma coordenada entre os resultados filtrados. A lista funciona mesmo sem WebGL. Para testar esta versão, filtre VIVO, 4G, 1855 MHz e estação 1016675469. Abra a lista, pressione Enter no resultado e confira a frequência. Alterar o raio deve preservar os detalhes. Limpar os filtros deve restaurar os totais do recorte.
+
+Ainda faltam medições de campo e validação em aparelhos físicos. Os círculos servem apenas para comparar distâncias.
