@@ -57,3 +57,11 @@ O repositório foi iniciado com a [licença MIT](LICENSE). O código importado d
 No recorte de 13/12/2026, há 204 registros em 190 posições. O verde identifica mais de um registro na mesma coordenada entre os resultados filtrados. A lista funciona mesmo sem WebGL. Para testar esta versão, filtre VIVO, 4G, 1855 MHz e estação 1016675469. Abra a lista, pressione Enter no resultado e confira a frequência. Alterar o raio deve preservar os detalhes. Limpar os filtros deve restaurar os totais do recorte.
 
 Ainda faltam medições de campo e validação em aparelhos físicos. Os círculos servem apenas para comparar distâncias.
+
+### 02.02 · Relevo e consulta de um ponto
+
+1. Ative **Relevo 3D** para exibir o terreno com escala vertical 1×. A camada usa [Mapterhorn](https://mapterhorn.com/attribution) via Terrarium e precisa de internet. As torres são símbolos ampliados. A dimensão das peças não representa altura de antena.
+2. Clique em **Consultar ponto no mapa** e depois no local desejado. Os filtros delimitam as estações candidatas. O marcador permanece no local enquanto você compara operadoras. **Ver cidade** encerra a consulta.
+3. Ative o raio para saber se há algum registro filtrado dentro da distância escolhida. A estação mais próxima pode não ser a que atende o local. O recorte de Palmas exclui antenas de municípios vizinhos.
+
+A distância é calculada pela fórmula de Haversine com raio terrestre de 6.371 km. Para distâncias a partir de 10 m, usamos a aproximação de espaço livre da [UIT-R P.525](https://www.itu.int/rec/R-REC-P.525-5-202411-I/en), com perda em dB igual a 32,4 + 20 log10(f em MHz) + 20 log10(d em km). Exemplo de controle: 1.000 MHz a 1 km resulta em 92,4 dB. O limite de 10 m é uma escolha da interface. A estimativa usa distância horizontal e ignora obstáculos, terreno, potência, ganhos e orientação. Não há estimativa de potência recebida em dBm. Para afirmar ausência de sinal, precisamos de evidências de campo.
