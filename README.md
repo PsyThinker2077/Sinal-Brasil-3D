@@ -76,3 +76,20 @@ Em Palmas, escolha **Todas** e **Analisar área**. A grade fica centrada no últ
 - **Comparação:** a média aritmética em dB inclui trajetórias obstruídas e incertas. Os totais por operadora podem abranger conjuntos diferentes de células. Confira o denominador antes de comparar. A análise não simula difração, vegetação, prédios ou interferência. Obstáculos estreitos podem escapar da amostragem. Nenhuma cor confirma sinal ou ausência de serviço.
 
 Para verificar o comportamento, altere o filtro de operadora após analisar e confira se a camada antiga desaparece. Sem acesso aos arquivos de altitude, as células elegíveis devem permanecer cinza.
+
+### 02.04 · Cobertura municipal e comparação local
+
+Abra o recorte de Palmas por `?ibge=1721000`. Use **Rede** e **Operadora** para consultar a área, os moradores e os domicílios cobertos segundo o [painel da Anatel](https://informacoes.anatel.gov.br/paineis/infraestrutura/cobertura-movel). O total vem da categoria Todas da própria base. Somar operadoras contaria áreas sobrepostas mais de uma vez.
+
+Em setembro de 2026, o 5G em Palmas abrangia, por estimativa, 16,88% da área e 95,20% dos moradores. O cadastro SMP tem data própria. Após selecionar **Analisar área**, leia a perda da grade local ao lado da referência municipal por operadora. O percentual abrange todo o município, mesmo quando a grade cobre só uma parte ou cruza a divisa. Busca por estação e frequência afetam apenas a simulação. A comparação é descritiva. Para validar a recepção por endereço, ainda faltam medições georreferenciadas.
+
+Para atualizar, baixe o [ZIP da Anatel](https://www.anatel.gov.br/dadosabertos/paineis_de_dados/infraestrutura/cobertura_movel.zip) e execute na raiz do repositório:
+
+```sh
+python3 importar_cobertura.py cobertura_movel.zip 1721000
+node --check docs/coverage.js
+```
+
+O importador seleciona o CSV municipal mais recente e substitui o arquivo de indicadores. Passe juntos todos os códigos IBGE em produção. Para adicionar outra cidade, valide também seu cadastro SMP, centro e zoom e registre o recorte no catálogo de docs/app.js. Apenas Palmas está habilitada. Um código desconhecido exibe um aviso e abre Palmas. O importador SMP e o MCP continuam específicos do piloto.
+
+A pasta estática para GitHub Pages é `/docs` na branch `main`. A página usa caminhos relativos e dispensa servidor de aplicação.
