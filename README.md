@@ -1,1 +1,53 @@
-# Sinal-Brasil-3D
+# Sinal Brasil 3D
+
+Mapa interativo de radiofrequências do Brasil, com código aberto. O primeiro recorte é **Palmas, Tocantins**. A meta é permitir que qualquer pessoa investigue quais redes estão presentes em sua região, em quais frequências transmitem e onde há evidências de cobertura.
+
+[Plano nacional](ROADMAP.md) · [Estações licenciadas da Anatel](https://informacoes.anatel.gov.br/paineis/outorga-e-licenciamento/estacoes-licenciadas) · [Relatar um problema](https://github.com/PsyThinker2077/Sinal-Brasil-3D/issues)
+
+## Explore Palmas
+
+Com Python 3 instalado, execute na raiz do repositório e abra [localhost:8000](http://localhost:8000).
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+O mapa usa MapLibre GL JS e o mapa de fundo do OpenStreetMap pela internet. Filtre por operadora e geração de rede. Selecione uma coluna ou abra a lista de estações para consultar identificadores e frequências de transmissão em MHz. Alterne entre 2D e 3D para mudar a perspectiva.
+
+**Como interpretar os dados** — A altura das colunas é ilustrativa. Um ponto pode reunir várias estações. Os círculos representam distância horizontal aproximada. A existência de uma estação licenciada não comprova recepção no endereço. A falta de pontos também não comprova uma área sem sinal.
+
+## Expansão nacional
+
+| Fase | Critério para avançar |
+| --- | --- |
+| Fundação | Publicar o código e validar os dados a cada mudança |
+| Palmas · piloto atual | Conferir filtros, acessibilidade e dados locais |
+| Mais cidades do Tocantins | Selecionar municípios pelo código IBGE e validar dois novos recortes |
+| Tocantins inteiro | Identificar municípios ausentes ou com falhas de importação |
+| Demais estados e DF | Testar carregamento regional e novas camadas de radiofrequência |
+| Brasil inteiro | Publicar a data e as lacunas de cada região |
+
+A futura camada de cobertura deve distinguir medições, estimativas de propagação e regiões sem dados.
+
+## Atualizar e validar
+
+Baixe o [ZIP do Serviço Móvel Pessoal da Anatel](https://www.anatel.gov.br/dadosabertos/paineis_de_dados/outorga_e_licenciamento/estacoes_smp.zip). Para atualizar o recorte, execute o primeiro comando. Para conferir a versão já incluída, comece pelo segundo.
+
+```sh
+python3 update.py estacoes_smp.zip
+python3 validate.py
+node --check docs/app.js
+git diff --stat
+```
+
+O importador seleciona estações licenciadas em Palmas (IBGE 1721000), aplica limites regionais de coordenadas e agrupa por posição, empresa e número da estação. A data exibida vem do CSV dentro do ZIP. O resultado em `docs/data.js` é versionado. Antes de enviar alterações, confira a variação nos totais e a origem dos dados.
+
+## Integração local e contribuições
+
+Com Node.js 20 ou superior, um cliente MCP pode iniciar `node server.mjs` via stdio, conforme `.mcp.json`. A consulta de leitura `estacoes_palmas` recebe o parâmetro `operadora` com CLARO, TIM ou VIVO.
+
+Inclua fonte e teste reproduzível no pull request. Revise este README e o `.gitignore` sempre que mudar a execução, o território atendido ou os arquivos gerados. Para ampliar o tráfego, observe a [política de uso dos mapas do OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/).
+
+## Licenças
+
+O repositório foi iniciado com a [licença MIT](LICENSE). O código importado do piloto de Palmas mantém a [licença Apache 2.0](LICENSE-APACHE). Dados, mapas e dependências seguem os termos de suas respectivas fontes.

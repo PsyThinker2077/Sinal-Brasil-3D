@@ -1,0 +1,32 @@
+# Configuração local e credenciais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Python e Node
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+node_modules/
+.cache/
+coverage/
+*.log
+
+# Arquivos de origem e exportações locais
+*.zip
+*.bundle
+/raw/
+/tmp/
+# docs/data.js integra o mapa publicado e deve ser versionado.
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

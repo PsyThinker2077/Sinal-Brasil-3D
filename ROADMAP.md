@@ -1,0 +1,12 @@
+# Plano nacional
+
+1. **Fundação.** Manter o código público, as licenças documentadas no README, fontes rastreáveis e validação automática em cada proposta de mudança.
+2. **Palmas (TO).** Conferir estações e filtros no mapa 2D/3D, inclusive em celular. Testar navegação por teclado e acesso pela lista. Registrar separadamente medições, estimativas de propagação e áreas sem dados. Ausência de medição não prova ausência de sinal.
+3. **Outros municípios do Tocantins.** Parametrizar a importação e o MCP por código IBGE, carregar apenas o recorte selecionado e validar duas cidades adicionais antes de ampliar o lote.
+4. **Tocantins inteiro.** Comparar o catálogo com a lista de municípios do IBGE, publicar a data por recorte e distinguir municípios sem registros de falhas de importação.
+5. **Outras UFs e Distrito Federal.** Expandir em lotes, testar desempenho em diferentes níveis de zoom e validar fontes de outros serviços de radiofrequência em camadas separadas.
+6. **Brasil inteiro.** Verificar todas as UFs e todos os municípios, acompanhar a atualização das fontes e publicar lacunas de cobertura e qualidade por região.
+
+## Fluxo Git
+
+A branch main reúne entregas verificadas. Para cada mudança, abrir uma issue com objetivo, região, fonte e critério de aceite. Usar uma branch feat/ ou fix/ e enviar um pull request com testes e, para mudanças visuais, capturas em desktop e celular. Executar python3 validate.py e node --check docs/app.js antes do envio.
