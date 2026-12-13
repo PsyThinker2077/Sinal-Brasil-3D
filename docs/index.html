@@ -15,9 +15,22 @@ select,button,#search{min-height:44px;font-size:16px}
 #probe{width:100%;color:#74ffe0}#probe[aria-pressed=true]{background:#74ffe0;color:#081428}
 #reading{margin:10px 0;padding:12px;background:#142437;border-left:3px solid #74ffe0;line-height:1.5;white-space:pre-line;font-size:14px}
 .heat{margin:16px 0;padding:14px;border:1px solid #665796;border-radius:12px;background:#181931;font-size:14px}.heat strong{color:#89ffe2;font-size:17px}.heat button{font-size:14px}.ramp{height:9px;border-radius:5px;background:linear-gradient(90deg,#32ffd5 25%,#43a8ff 25% 50%,#9968ff 50% 75%,#fb52a6 75%);margin:10px 0 4px}.ticks{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:12px}#report{white-space:pre-line;color:#b9fff1;line-height:1.55;margin:10px 0}
+.official{margin-top:16px;padding:14px;background:linear-gradient(120deg,#182f3b,#211b3d);border:1px solid #347571;border-radius:12px;font-size:14px}
+.official a{float:right}.official small{display:block;margin-top:10px;line-height:1.4}
+#municipal p{font-size:13px;color:#bdbbdb;margin:8px 0}
+.metric{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.meter{height:5px;border-radius:4px;background:#425063;margin:4px 0 9px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#9978ff,#5fffdd)}
+#comparison{white-space:pre-line;font-size:13px;margin-bottom:12px;line-height:1.55}
 </style>
 <main id="map" aria-label="Mapa de Palmas"></main><aside>
-<b>◈ &nbsp; PALMAS / TO</b><h1>Sinal Brasil</h1><small id="date"></small>
+<b id="city"></b><h1>Sinal Brasil</h1><small id="date"></small>
+<section class="official" aria-label="Cobertura municipal">
+<a href="https://informacoes.anatel.gov.br/paineis/infraestrutura/cobertura-movel" target="_blank" rel="noopener">Anatel ↗</a>
+<strong>Cobertura municipal</strong>
+<div id="municipal" aria-live="polite"></div>
+<small>Estimativa municipal. Use operadora e rede para comparar. Estação e frequência só filtram o mapa.</small>
+</section>
 <p id="count" role="status"></p>
 <div class="legend" id="legend"></div>
 <label>Número da estação<input id="search" type="search" inputmode="numeric" placeholder="Digite parte do número"></label>
@@ -37,7 +50,7 @@ select,button,#search{min-height:44px;font-size:16px}
 <div class="ticks"><span>&lt;90</span><span>90–100</span><span>100–110</span><span>≥110</span></div>
 <p>Perda em espaço livre (dB). Menor valor indica menor perda teórica.</p>
 <p><b style="color:#ffb340">■</b> Possível obstrução do relevo<br><b style="color:#aab4c8">■</b> Perfil incerto ou sem altitude<br>Transparente · sem trajetória elegível</p>
-<div id="report" role="status"></div>
+<div id="report" role="status"></div><div id="comparison"></div>
 <small>Torres a 30 m e receptor a 1,5 m, por hipótese. Até 5 km por trajetória. Sem confirmação de cobertura. <a href="https://mapterhorn.com/attribution">© Mapterhorn</a></small>
 </section>
 <button id="probe" disabled aria-pressed="false">Consultar ponto no mapa</button>
@@ -48,5 +61,5 @@ select,button,#search{min-height:44px;font-size:16px}
 <p id="info" tabindex="-1" aria-live="polite">Selecione um ponto para consultar estações e frequências de transmissão.</p>
 <details><summary>Lista de estações</summary><div id="list"></div></details>
 <p><a href="https://informacoes.anatel.gov.br/paineis/outorga-e-licenciamento/estacoes-licenciadas">Fonte • Anatel SMP</a></p></aside>
-<script src="data.js"></script><script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+<script src="coverage.js"></script><script src="data.js"></script><script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 <script src="analysis.js"></script><script src="app.js"></script></html>

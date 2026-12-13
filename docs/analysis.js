@@ -85,6 +85,7 @@ function clearGrid(){
  revision++
  if(ready)map.getSource('grid').setData({type:'FeatureCollection',features:[]})
  $('report').textContent=''
+ $('comparison').textContent=''
  $('analyze').disabled=!ready
 }
 async function analyze(){
@@ -109,6 +110,14 @@ async function analyze(){
   for(const [op,s] of stats){
    lines.push(op+' · '+s.n+' células'+(s.n?' · média '+(s.sum/s.n).toFixed(1).replace('.',',')+' dB · '+s.blocked+' obstruídas · '+s.unknown+' incertas':''))
   }
+  const tech=$('gen').value||'Todas'
+  const comparison=['Anatel · área municipal · '+official.period+' · '+(tech==='Todas'?'todas as redes':tech)]
+  for(const op of stats.keys()){
+   const metrics=official.networks[tech]?.[op]
+   comparison.push(op+' · '+(metrics?percent(metrics[0]):'sem indicador'))
+  }
+  comparison.push('A perda local em dB e a área municipal coberta em % têm escalas diferentes.')
+  $('comparison').textContent=comparison.join('\n')
   $('report').textContent=lines.join('\n')
   if(features.length)map.fitBounds([[center[0]-.025,center[1]-.024],[center[0]+.025,center[1]+.024]],{padding:15,pitch:0})
  }catch{

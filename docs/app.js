@@ -1,5 +1,34 @@
-const $=id=>document.getElementById(id), rows=dataset.sites
-$('date').textContent='Anatel • arquivo de '+dataset.date.split('-').reverse().join('/')
+const $=id=>document.getElementById(id)
+const catalog={'1721000':{data:dataset,center:[-48.323,-10.22],zoom:11}}
+const requested=new URLSearchParams(location.search).get('ibge')
+const ibge=Object.hasOwn(catalog,requested)?requested:'1721000'
+const city=catalog[ibge], official=coverageByIBGE[ibge], rows=city.data.sites
+const cityName=official.name+' / '+official.uf
+$('city').textContent='◈  '+cityName.toUpperCase()
+document.title='Sinal Brasil • '+cityName
+$('map').setAttribute('aria-label','Mapa de '+cityName)
+if(requested && requested!==ibge)$('city').prepend('Recorte indisponível. Exibindo ')
+const percent=n=>n.toLocaleString('pt-BR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2})
+function municipal(){
+ const op=$('op').value||'Todas',tech=$('gen').value||'Todas'
+ const values=official.networks[tech]?.[op]
+ const panel=$('municipal'),label=document.createElement('p')
+ label.textContent=official.period.replace('-','/')+' · '+(op==='Todas'?'Todas as operadoras':op)+' · '+(tech==='Todas'?'todas as redes':tech)
+ panel.replaceChildren(label)
+ if(!values){panel.append('Sem indicador para este filtro.');return}
+ values.forEach((value,index)=>{
+  const line=document.createElement('div'),bar=document.createElement('div')
+  const number=document.createElement('b'),fill=document.createElement('i')
+  line.className='metric'
+  number.textContent=percent(value)
+  line.append(['Área','Moradores','Domicílios'][index],number)
+  bar.className='meter'
+  fill.style.width=value*100+'%'
+  bar.append(fill)
+  panel.append(line,bar)
+ })
+}
+$('date').textContent='Anatel • arquivo de '+city.data.date.split('-').reverse().join('/')
 for(const [name,values] of [['op',rows.map(r=>r[2])],['gen',rows.flatMap(r=>r[4].map(f=>f[0]))]])
  for(const v of [...new Set(values)].sort()) $(name).add(new Option(v,v))
 const colors={TIM:'#2977ff',CLARO:'#ff405d',VIVO:'#aa50ff'}
@@ -60,6 +89,7 @@ function armProbe(active){
  map.getCanvas().style.cursor=active?'crosshair':''
 }
 function draw(){
+ municipal()
  clearGrid()
  points=new Map()
  $('list').replaceChildren()
@@ -112,10 +142,11 @@ $('clear').onclick=()=>{
 $("analyze").onclick=analyze
 $("erase").onclick=clearGrid
 draw()
-const view={center:[-48.323,-10.22],zoom:11,pitch:48}
+const view={center:city.center,zoom:city.zoom,pitch:48,bearing:0}
 try{
  map=new maplibregl.Map({container:'map',...view,style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},layers:[{id:'base',type:'raster',source:'osm',paint:{'raster-saturation':-.75,'raster-brightness-max':.72}}]}})
- map.addControl(new maplibregl.NavigationControl())
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}))
+ map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-left')
  map.on('load',()=>{
   for(const id of ['grid','disks','pins'])map.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
   map.addLayer({id:'heat',source:'grid',type:'fill',paint:{'fill-color':['get','color'],'fill-opacity':.58}})
