@@ -2,16 +2,31 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101020;color:#eeeefa;font:16px system-ui}main{position:absolute;inset:0 0 0 340px}aside{position:absolute;inset:0 auto 0 0;width:340px;padding:24px;overflow:auto}b,a{color:#65ffd3}h1{font-size:34px;letter-spacing:-2px;margin:8px 0}small{color:#bab7da}select,button{padding:10px;border:1px solid #7972ae;background:#242243;color:white;border-radius:8px;margin:5px 0;cursor:pointer}select{width:100%}input{accent-color:#71ffd9}p{line-height:1.45}#info{padding:14px;border-left:3px solid #b285ff;background:#1d1a31;white-space:pre-line;font-size:14px}summary{cursor:pointer} @media(max-width:700px){main{inset:0 0 52%}aside{inset:48% 0 0;width:auto;padding:16px}}
+body{background:#0b101d}aside{border-right:1px solid #304054}
+#count{color:#6effd7;font-weight:600}#list{display:grid;gap:3px}
+select,button,#search{min-height:44px;font-size:16px}
+#search{width:100%;background:#161d30;color:white;border:1px solid #7972ae;border-radius:8px;padding:10px;margin:5px 0 12px}
+:focus-visible{outline:3px solid #6effd7;outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;margin:12px 0}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--color);margin-right:5px}
+#clear{width:100%;color:#6effd7;background:#152638}
+#radius{width:100%}button:disabled{opacity:.55}
+@media(max-width:700px){aside{border-top:2px solid #6155af}h1{font-size:26px}}
 </style>
 <main id="map" aria-label="Mapa de Palmas"></main><aside>
 <b>◈ &nbsp; PALMAS / TO</b><h1>Sinal Brasil</h1><small id="date"></small>
-<p id="count"></p>
+<p id="count" role="status"></p>
+<div class="legend" id="legend"></div>
+<label>Número da estação<input id="search" type="search" inputmode="numeric" placeholder="Digite parte do número"></label>
+
 <label>Operadora<select id="op"><option value="">Todas</option></select></label>
 <label>Rede<select id="gen"><option value="">Todas as gerações</option></select></label>
+<label>Frequência TX (MHz)<select id="freq"><option value="">Todas as frequências</option></select></label>
+<button id="clear">Limpar filtros</button>
 <button id="pitch">Alternar 2D / 3D</button> <button id="reset">Ver cidade</button>
-<p><label><input type="checkbox" id="sim"> Simular alcance</label><br><small>Raio hipotético de <span id="km">1</span> km</small><br><input type="range" min=".2" max="5" step=".2" value="1" id="radius" aria-label="Raio em km"></p>
+<p><label><input type="checkbox" id="sim"> Mostrar raio de distância</label><br><small>Raio hipotético de <span id="km">1</span> km</small><br><input type="range" min=".2" max="5" step=".2" value="1" id="radius" aria-label="Raio em km"></p>
 <small>Os círculos mostram distância. Não preveem intensidade, obstáculos ou disponibilidade de sinal. Altura das colunas ilustrativa.</small>
-<p id="info" aria-live="polite">Selecione um ponto para consultar estações e frequências de transmissão.</p>
+<p id="info" tabindex="-1" aria-live="polite">Selecione um ponto para consultar estações e frequências de transmissão.</p>
 <details><summary>Lista de estações</summary><div id="list"></div></details>
 <p><a href="https://informacoes.anatel.gov.br/paineis/outorga-e-licenciamento/estacoes-licenciadas">Fonte • Anatel SMP</a></p></aside>
 <script src="data.js"></script><script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
