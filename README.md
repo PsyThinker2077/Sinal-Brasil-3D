@@ -65,3 +65,14 @@ Ainda faltam medições de campo e validação em aparelhos físicos. Os círcul
 3. Ative o raio para saber se há algum registro filtrado dentro da distância escolhida. A estação mais próxima pode não ser a que atende o local. O recorte de Palmas exclui antenas de municípios vizinhos.
 
 A distância é calculada pela fórmula de Haversine com raio terrestre de 6.371 km. Para distâncias a partir de 10 m, usamos a aproximação de espaço livre da [UIT-R P.525](https://www.itu.int/rec/R-REC-P.525-5-202411-I/en), com perda em dB igual a 32,4 + 20 log10(f em MHz) + 20 log10(d em km). Exemplo de controle: 1.000 MHz a 1 km resulta em 92,4 dB. O limite de 10 m é uma escolha da interface. A estimativa usa distância horizontal e ignora obstáculos, terreno, potência, ganhos e orientação. Não há estimativa de potência recebida em dBm. Para afirmar ausência de sinal, precisamos de evidências de campo.
+
+### 02.03 · Mapa de calor e comparação por operadora
+
+Em Palmas, escolha **Todas** e **Analisar área**. A grade fica centrada no último ponto consultado ou, sem marcador, no centro do mapa. **Ver cidade** remove o marcador. A grade permanece no lugar ao navegar. Mudar os filtros ou consultar outro ponto remove a análise anterior. Para comparar a mesma faixa de frequência, selecione a frequência TX antes de analisar.
+
+- **Área:** 25 × 25 células de aproximadamente 200 m. A distância de cada centro às estações elegíveis deve estar entre 10 m e 5 km. Esse limite é independente do controle de círculos.
+- **Cores:** cada operadora usa a menor perda teórica entre as frequências e estações filtradas em cada célula. A grade conjunta exibe a menor dessas perdas. As faixas são <90, de 90 a <100, de 100 a <110 e ≥110 dB. São intervalos visuais, sem classificação de qualidade.
+- **Relevo:** o perfil usa dados Terrarium do Mapterhorn no zoom 10, independentemente do botão de relevo 3D. Compara amostras espaçadas em até 75 m com uma reta entre alturas hipotéticas de 30 m e 1,5 m acima do terreno. Laranja indica possível bloqueio da trajetória escolhida. Cinza indica perfil incerto, inclusive em trajetórias menores que 150 m. Áreas transparentes não têm trajetória elegível.
+- **Comparação:** a média aritmética em dB inclui trajetórias obstruídas e incertas. Os totais por operadora podem abranger conjuntos diferentes de células. Confira o denominador antes de comparar. A análise não simula difração, vegetação, prédios ou interferência. Obstáculos estreitos podem escapar da amostragem. Nenhuma cor confirma sinal ou ausência de serviço.
+
+Para verificar o comportamento, altere o filtro de operadora após analisar e confira se a camada antiga desaparece. Sem acesso aos arquivos de altitude, as células elegíveis devem permanecer cinza.
