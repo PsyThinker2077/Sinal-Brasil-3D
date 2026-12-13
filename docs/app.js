@@ -60,6 +60,7 @@ function armProbe(active){
  map.getCanvas().style.cursor=active?'crosshair':''
 }
 function draw(){
+ clearGrid()
  points=new Map()
  $('list').replaceChildren()
  $('info').textContent='Selecione um ponto ou uma estação da lista.'
@@ -108,16 +109,19 @@ $('clear').onclick=()=>{
  draw()
  $('search').focus()
 }
+$("analyze").onclick=analyze
+$("erase").onclick=clearGrid
 draw()
 const view={center:[-48.323,-10.22],zoom:11,pitch:48}
 try{
  map=new maplibregl.Map({container:'map',...view,style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},layers:[{id:'base',type:'raster',source:'osm',paint:{'raster-saturation':-.75,'raster-brightness-max':.72}}]}})
  map.addControl(new maplibregl.NavigationControl())
  map.on('load',()=>{
-  for(const id of ['disks','pins'])map.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
+  for(const id of ['grid','disks','pins'])map.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
+  map.addLayer({id:'heat',source:'grid',type:'fill',paint:{'fill-color':['get','color'],'fill-opacity':.58}})
   map.addLayer({id:'area',source:'disks',type:'fill',paint:{'fill-color':['get','color'],'fill-opacity':.14}})
   map.addLayer({id:'tower',source:'pins',type:'fill-extrusion',paint:{'fill-extrusion-color':['get','color'],'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','height']}})
-  ready=true;renderLayers()
+  ready=true;clearGrid();renderLayers()
   $('terrain').disabled=$('probe').disabled=false
   $('terrain').onchange=()=>{
    if($('terrain').checked && !map.getSource('dem')){
@@ -139,6 +143,7 @@ try{
   $('probe').onclick=()=>armProbe($('probe').getAttribute('aria-pressed')!=='true')
   map.on('click',e=>{
    if($('probe').getAttribute('aria-pressed')==='true'){
+    clearGrid()
     probePoint=e.lngLat.wrap().toArray()
     marker??=new maplibregl.Marker({color:'#77ffe3'})
     marker.setLngLat(probePoint).addTo(map)
@@ -153,6 +158,7 @@ try{
  })
  $('pitch').onclick=()=>map.easeTo({pitch:map.getPitch()>1?0:55})
  $('reset').onclick=()=>{
+  clearGrid()
   marker?.remove()
   probePoint=null
   armProbe(false)

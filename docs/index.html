@@ -14,6 +14,7 @@ select,button,#search{min-height:44px;font-size:16px}
 @media(max-width:700px){aside{border-top:2px solid #6155af}h1{font-size:26px}}
 #probe{width:100%;color:#74ffe0}#probe[aria-pressed=true]{background:#74ffe0;color:#081428}
 #reading{margin:10px 0;padding:12px;background:#142437;border-left:3px solid #74ffe0;line-height:1.5;white-space:pre-line;font-size:14px}
+.heat{margin:16px 0;padding:14px;border:1px solid #665796;border-radius:12px;background:#181931;font-size:14px}.heat strong{color:#89ffe2;font-size:17px}.heat button{font-size:14px}.ramp{height:9px;border-radius:5px;background:linear-gradient(90deg,#32ffd5 25%,#43a8ff 25% 50%,#9968ff 50% 75%,#fb52a6 75%);margin:10px 0 4px}.ticks{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:12px}#report{white-space:pre-line;color:#b9fff1;line-height:1.55;margin:10px 0}
 </style>
 <main id="map" aria-label="Mapa de Palmas"></main><aside>
 <b>◈ &nbsp; PALMAS / TO</b><h1>Sinal Brasil</h1><small id="date"></small>
@@ -28,6 +29,17 @@ select,button,#search{min-height:44px;font-size:16px}
 <button id="pitch">Alternar 2D / 3D</button> <button id="reset">Ver cidade</button>
 <p><label><input type="checkbox" id="terrain" disabled> Relevo 3D · escala 1×</label><br>
 <small id="terrainStatus" role="status">Elevação visual · Mapterhorn</small></p>
+<section class="heat">
+<strong>Mapa de calor · 5 × 5 km</strong>
+<p>Use o centro da tela ou o ponto consultado. Selecione “Todas” para comparar operadoras.</p>
+<button id="analyze" disabled>Analisar área</button> <button id="erase">Remover camada</button>
+<div class="ramp"></div>
+<div class="ticks"><span>&lt;90</span><span>90–100</span><span>100–110</span><span>≥110</span></div>
+<p>Perda em espaço livre (dB). Menor valor indica menor perda teórica.</p>
+<p><b style="color:#ffb340">■</b> Possível obstrução do relevo<br><b style="color:#aab4c8">■</b> Perfil incerto ou sem altitude<br>Transparente · sem trajetória elegível</p>
+<div id="report" role="status"></div>
+<small>Torres a 30 m e receptor a 1,5 m, por hipótese. Até 5 km por trajetória. Sem confirmação de cobertura. <a href="https://mapterhorn.com/attribution">© Mapterhorn</a></small>
+</section>
 <button id="probe" disabled aria-pressed="false">Consultar ponto no mapa</button>
 <div id="reading" role="status">Escolha um ponto para calcular a distância até a estação filtrada mais próxima.</div>
 <small>Distância geográfica e perda teórica em espaço livre. O cálculo ignora relevo, prédios, potência e orientação. A cobertura permanece desconhecida.</small>
@@ -37,4 +49,4 @@ select,button,#search{min-height:44px;font-size:16px}
 <details><summary>Lista de estações</summary><div id="list"></div></details>
 <p><a href="https://informacoes.anatel.gov.br/paineis/outorga-e-licenciamento/estacoes-licenciadas">Fonte • Anatel SMP</a></p></aside>
 <script src="data.js"></script><script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
-<script src="app.js"></script></html>
+<script src="analysis.js"></script><script src="app.js"></script></html>
