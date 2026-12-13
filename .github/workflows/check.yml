@@ -1,0 +1,12 @@
+name: Validar mapa
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 validate.py
+      - run: node --check docs/app.js
+      - run: node server.mjs </dev/null
