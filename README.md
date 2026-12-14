@@ -54,7 +54,7 @@ O repositório foi iniciado com a [licença MIT](LICENSE). O código importado d
 
 ## Etapa 02 · Conferência do piloto
 
-No recorte de 13/12/2026, há 204 registros em 190 posições. O verde identifica mais de um registro na mesma coordenada entre os resultados filtrados. A lista funciona mesmo sem WebGL. Para testar esta versão, filtre VIVO, 4G, 1855 MHz e estação 1016675469. Abra a lista, pressione Enter no resultado e confira a frequência. Alterar o raio deve preservar os detalhes. Limpar os filtros deve restaurar os totais do recorte.
+No recorte de 13/12/2026, há 204 registros em 190 posições. O âmbar identifica mais de um registro na mesma coordenada entre os resultados filtrados. A lista funciona mesmo sem WebGL. Para testar esta versão, filtre VIVO, 4G, 1855 MHz e estação 1016675469. Abra a lista, pressione Enter no resultado e confira a frequência. Alterar o raio deve preservar os detalhes. Limpar os filtros deve restaurar os totais do recorte.
 
 Ainda faltam medições de campo e validação em aparelhos físicos. Os círculos servem apenas para comparar distâncias.
 
@@ -90,7 +90,7 @@ python3 importar_cobertura.py cobertura_movel.zip 1721000 1702109 1709500 171820
 node --check docs/coverage.js
 ```
 
-O importador seleciona o CSV municipal mais recente e substitui o arquivo de indicadores. Passe juntos todos os códigos IBGE em produção. Para adicionar outra cidade, valide também seu cadastro SMP, centro e zoom e registre o recorte no catálogo de docs/app.js. Apenas Palmas está habilitada para o mapa de estações. Um código desconhecido exibe um aviso e abre Palmas. O importador SMP e o MCP continuam específicos do piloto.
+O importador seleciona o CSV municipal mais recente e substitui o arquivo de indicadores. Passe juntos todos os códigos IBGE em produção. Para adicionar outra cidade, valide também seu cadastro SMP, centro e zoom e registre o recorte no catálogo de docs/app.js. As quatro cidades estão habilitadas. Um código desconhecido exibe um aviso e abre Palmas. O MCP também aceita o código IBGE.
 
 A pasta estática para GitHub Pages é `/docs` na branch `main`. A página usa caminhos relativos e dispensa servidor de aplicação.
 
@@ -102,4 +102,23 @@ A pasta estática para GitHub Pages é `/docs` na branch `main`. A página usa c
 - **2D leve** usa Leaflet e OpenStreetMap quando a inicialização WebGL falha. Inclui filtros, pontos, raio, grade e consulta manual. As torres volumétricas e o relevo visual precisam de WebGL. A consulta pela lista continua disponível se as duas bibliotecas falharem.
 - **Animar estação selecionada** exibe pulsos ilustrativos no ponto escolhido. Com redução de movimento ativa, o destaque fica estático. A animação não representa velocidade, alcance ou potência.
 - **Usar minha localização** solicita uma leitura única do navegador. Para evitar extrapolações, a consulta só é aplicada a até 10 km de alguma estação do piloto. A página não grava a posição em disco. Provedores externos de mapas e altitude podem inferir a região pelos blocos requisitados. **Ver cidade** remove o ponto.
-- **Comparar municípios do Tocantins** exibe área coberta em Palmas, Araguaína, Gurupi e Porto Nacional. Os filtros Rede e Operadora atualizam a comparação. As três novas cidades ainda não possuem estações no mapa.
+- **Comparar municípios do Tocantins** exibe área coberta em Palmas, Araguaína, Gurupi e Porto Nacional. Os filtros Rede e Operadora atualizam a comparação. A etapa 03.01 incluiu as estações das três cidades.
+
+## 03.01 · Cidade Neon
+
+Use o seletor para abrir [Palmas](https://psythinker2077.github.io/Sinal-Brasil-3D/?ibge=1721000), [Araguaína](https://psythinker2077.github.io/Sinal-Brasil-3D/?ibge=1702109), [Gurupi](https://psythinker2077.github.io/Sinal-Brasil-3D/?ibge=1709500) ou [Porto Nacional](https://psythinker2077.github.io/Sinal-Brasil-3D/?ibge=1718204). Cada página carrega somente o arquivo de estações do município. O modo leve aceita o parâmetro adicional &modo=2d. Em regiões densas, aproxime para separar as torres. Verde destaca a seleção e âmbar identifica posições compartilhadas. O mapa noturno usa dados vetoriais OpenFreeMap, OpenMapTiles e OpenStreetMap. Edifícios e torres são esquemáticos.
+
+| Município | Registros SMP | Coordenadas |
+|---|---:|---:|
+| Palmas | 204 | 190 |
+| Araguaína | 81 | 75 |
+| Gurupi | 35 | 34 |
+| Porto Nacional | 34 | 33 |
+
+Base SMP de 13/12/2026. O código IBGE vem do cadastro. A verificação regional de coordenadas ainda precisa de conferência com as divisas municipais. Use python3 update.py estacoes_smp.zip e python3 validate.py. O MCP estacoes_municipio recebe ibge como texto de sete dígitos e operadora. A consulta estacoes_palmas continua disponível.
+
+### Imagens e atualização
+
+O painel Satélite abre prévias regionais Sentinel-2 L2A do Copernicus via Earth Search. A data de aquisição e a fração de nuvens referem-se à cena inteira. A posição do município dentro da cena varia. Fotografias aéreas de terceiros exigem licença e crédito antes da incorporação. Para cada cidade nova, consultar o catálogo por centro e pontos de interesse, registrar aquisição, fonte, nuvens, resolução e licença, conferir visualmente e atualizar as referências em docs/neon.js. Conservar a última cena útil quando a mais recente estiver encoberta.
+
+Referências para revisão técnica no FindSkills: maplibre/maplibre-agent-skills (maplibre-tile-sources e maplibre-pmtiles-patterns), fetcher-sh/fetcher-skills (google-maps), onewave-ai/claude-skills (screenshot-to-code) e imaginasean/lookbook (d3-animated-interactive-websites). Revisar origem, permissões e mudanças antes de instalar.
