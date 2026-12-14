@@ -55,7 +55,7 @@ function show(key){
  selected=group[0].slice(0,2)
  symbolsForStations()
  pulse()
- $('info').textContent=group.map(([x,y,op,id,fs])=>op+' • '+id+' · '+y+', '+x+'\n'+fs.map(([g,f])=>g+' · '+(f?f+' MHz':'sem frequência')).join('\n')).join('\n\n')
+ $('info').textContent=(limits[ibge].outside.some(p=>p.join(',')===key)?'Fora da divisa municipal · em revisão\n':'')+group.map(([x,y,op,id,fs])=>op+' • '+id+' · '+y+', '+x+'\n'+fs.map(([g,f])=>g+' · '+(f?f+' MHz':'sem frequência')).join('\n')).join('\n\n')
 }
 function polygon([x,y],meters,key,color,height){
  const length=height?10:48
@@ -122,19 +122,41 @@ function draw(){
   $('list').append(button)
  }
  $('count').textContent=total+' registros em '+points.size+' pontos'
+ document.dispatchEvent(new Event('stationschange'))
  if(!total)$('info').textContent='Nenhuma estação corresponde aos filtros. Tente limpar os filtros.'
+ renderLayers()
+}
+// Uma cor estável por posição, mesmo quando mudam os filtros.
+const siteColors=new Map()
+for(const [lon,lat] of rows){
+ const key=lon+','+lat
+ if(siteColors.has(key))continue
+ const h=siteColors.size*137.508%360
+ const channel=n=>{
+  const k=(n+h/30)%12
+  return Math.round(255*(.62-.35*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')
+ }
+ siteColors.set(key,'#'+[0,8,4].map(channel).join(''))
+}
+function stationColor(key,group){
+ if($('palette').value==='site')return siteColors.get(key)
+ return group.length>1?shared:colors[group[0][2]]
+}
+$('palette').onchange=()=>{
+ $('legend').style.display=$('palette').value==='site'?'none':'flex'
  renderLayers()
 }
 function renderLayers(){
  readPoint()
  $('radius').disabled=!$('sim').checked
- $('km').textContent=$('radius').value.replace('.',',')
+ const km=Number($('radius').value)
+ $('km').textContent=km<1?Math.round(km*1000)+' m':km.toLocaleString('pt-BR')+' km'
  if(!ready)return
  symbolsForStations()
  if(flat)return flatDraw()
  const pins=[],disks=[]
  for(const [key,group] of points){
-  const c=group.length>1?shared:colors[group[0][2]]
+  const c=stationColor(key,group)
   // Base, mastro, painel e baliza são símbolos ampliados.
   for(const [width,base,top,tint] of [[46,0,18,c],[25,18,65,c],[15,65,205,c],[32,135,146,'#dbfffa'],[32,201,211,'#dbfffa'],[21,211,266,c],[32,266,275,c],[6,275,313,'#f4fcff'],[10,313,325,'#ff6085']]){
    const part=polygon(group[0],width,key,tint,top)
@@ -167,7 +189,8 @@ try{
  map.on('load',()=>{
   for(const id of ['grid','disks','pins'])map.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}})
   map.addLayer({id:'heat',source:'grid',type:'fill',paint:{'fill-color':['get','color'],'fill-opacity':.58}})
-  map.addLayer({id:'area',source:'disks',type:'fill',paint:{'fill-color':['get','color'],'fill-opacity':.14}})
+  map.addLayer({id:'area',source:'disks',type:'fill',paint:{'fill-color':['get','color'],'fill-opacity':.085}})
+  map.addLayer({id:'rings',source:'disks',type:'line',paint:{'line-color':['get','color'],'line-width':1.6,'line-opacity':.88}})
   map.addLayer({id:'tower',source:'pins',type:'fill-extrusion',paint:{'fill-extrusion-color':['get','color'],'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','height']}})
   map.on("moveend",declutter)
   ready=true;setupSatellite();clearGrid();renderLayers()
@@ -273,12 +296,13 @@ function setupSatellite(){
 if(ibge==='1721000'){
  $('archive').hidden=false
  const views=[
+  ['Palmas e o lago',[-48.363647,-10.187473],20,'8/86','UrbanismoeOrganizacao_Palmas_TO_(27234527968)'],
   ['Praça dos Girassóis',[-48.337782,-10.184590],20,'a/a6','Palacio_Governo_Pca_Girassois_Palmas_TO_(26235811977)'],
   ['Memorial Coluna Prestes',[-48.334072,-10.187925],21,'7/7d','Memorial_Coluna_Prestes_Niemayer_Palmas_TO_(26235814587)'],
   ['Orla do Tocantins',[-48.366435,-10.185447],20,'6/6b','Praia_Rio_Tocantins_Orla_Palmas_TO_(27234523448)']
  ]
  for(const [title,center,day,path,key] of views){
-  const file='Flavioandre_'+key+'.jpg'
+  const file=(path==='8/86'?'FlavioAndre_':'Flavioandre_')+key+'.jpg'
   const photo=new Image(),jump=document.createElement('button'),source=document.createElement('a')
   photo.loading='lazy'
   photo.alt=''

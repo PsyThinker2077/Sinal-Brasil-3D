@@ -25,33 +25,37 @@ select,button,#search{min-height:44px;font-size:16px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="explorer.css"><link rel="stylesheet" href="neon.css">
-<nav id="bar" aria-label="Visualização"><button id="base" disabled aria-pressed="false">Satélite</button><span id="mode">3D · GL</span><button id="expand" aria-expanded="false">Tela cheia</button></nav><div id="imagery" hidden><span id="tileState" role="status"></span> <a href="https://maps.eox.at/" target="_blank" rel="noopener">EOX::Maps</a> · <a href="https://cloudless.eox.at/" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH · Contains modified Copernicus Sentinel data 2025</div><div id="angles"><button id="flatAngle">2D</button><button id="highAngle">3D</button></div>
+<nav id="bar" aria-label="Visualização"><button id="base" disabled aria-pressed="false">Satélite</button><span id="mode">3D · GL</span><button id="expand" aria-expanded="false">Tela cheia</button></nav><div id="imagery" hidden><span id="tileState" role="status"></span> <a href="https://maps.eox.at/" target="_blank" rel="noopener">EOX::Maps</a> · <a href="https://cloudless.eox.at/" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH · Contains modified Copernicus Sentinel data 2025</div><div id="angles"><button id="locate" title="Minha localização" aria-label="Minha localização" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4"/></svg></button><button id="flatAngle">2D</button><button id="highAngle">3D</button></div>
+<div id="gps"><span id="locationStatus" role="status"></span><button id="stopGPS" hidden>Parar</button></div>
 <main id="map" aria-label="Mapa de Palmas"></main><aside>
-<header><div id="logo"></div><div><h1>Sinal Brasil</h1><small>MAPA 3D DE ESTAÇÕES MÓVEIS DO BRASIL</small></div></header>
+<header><div id="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1>Sinal Brasil</h1><small>Estações de telefonia móvel</small></div></header>
 <div id="city" hidden></div>
 <select id="cities" aria-label="Município"></select>
 <label class="borderSwitch"><input type="checkbox" id="border" checked> Divisa municipal · IBGE</label>
 <details id="archive" hidden><summary>Vistas aéreas · 2018</summary><small>Flávio André – MTUR · Acervo histórico. Selecione uma foto para ir ao local da câmera.</small><div id="photos"></div></details>
-<p id="count" role="status"></p>
-<input id="search" type="search" placeholder="⌕   Buscar estação pelo número" aria-label="Número da estação">
-<h2>☷ &nbsp; Filtros</h2>
+<small id="quality" hidden></small><p id="count" role="status"></p>
+<input id="search" type="search" placeholder="Buscar número da estação" aria-label="Número da estação">
+<section id="reach">
+<label><input type="checkbox" id="sim" checked> Raios das torres <output id="km" for="radius"></output></label>
+<input type="range" min=".2" max="5" step=".1" value=".5" id="radius" aria-label="Raio em km">
+<label class="palette">Cores<select id="palette"><option value="operator">Por operadora</option><option value="site">Por torre</option></select></label>
+<small>Distância simulada, sem medição de sinal.</small>
+</section>
+<h2>Filtros</h2>
 <div hidden><label>Operadora<select id="op"><option value="">Todas</option></select></label>
 <label>Rede<select id="gen"><option value="">Todas as gerações</option></select></label>
 </div>
 <strong>Operadora</strong><div id="opChoices"></div>
 <strong>Rede</strong><div id="genChoices"></div>
-<h2>◉ &nbsp; Legenda <small>(estações)</small></h2>
 <div class="legend" id="legend"></div>
-<button id="go">◎ &nbsp; Analisar área</button>
+<small class="privacy">A mira no mapa mostra sua posição até você parar. O site não salva sua localização. Os mapas externos carregam a região exibida.</small>
+<button id="go">Analisar área</button>
 <div class="credit"><a href="https://informacoes.anatel.gov.br/paineis/infraestrutura/cobertura-movel">Anatel ↗</a> &nbsp; │ &nbsp; Simulação ilustrativa</div>
 <small id="date"></small>
 <button id="clear">Limpar filtros</button>
-<p><label><input type="checkbox" id="waves" checked> Animar estação selecionada</label><br><small>Ondas ilustrativas, sem escala de alcance.</small></p>
-<button id="pitch">Alternar 2D / 3D</button> <button id="reset">Ver cidade</button>
+<p><label><input type="checkbox" id="waves"> Animar estação selecionada</label><br><small>Ondas ilustrativas, sem escala de alcance.</small></p>
+<button hidden id="pitch">Alternar 2D / 3D</button> <button id="reset">Centralizar cidade</button>
 <label>Frequência TX (MHz)<select id="freq"><option value="">Todas as frequências</option></select></label>
-<button id="locate">◎ Usar minha localização</button>
-<small>Consulta única. O mapa externo carrega a região exibida. A página não salva sua posição.</small>
-<small id="locationStatus" role="status"></small>
 <p id="info" tabindex="-1" aria-live="polite">Selecione um ponto para consultar estações e frequências de transmissão.</p>
 <details><summary>Lista de estações</summary><div id="list"></div></details>
 <details id="analysis"><summary>Mapa de calor</summary><section class="heat">
@@ -77,8 +81,6 @@ select,button,#search{min-height:44px;font-size:16px}
 <button id="probe" disabled aria-pressed="false">Consultar ponto no mapa</button>
 <div id="reading" role="status">Escolha um ponto para calcular a distância até a estação filtrada mais próxima.</div>
 <small>Distância geográfica e perda teórica em espaço livre. O cálculo ignora relevo, prédios, potência e orientação. A cobertura permanece desconhecida.</small>
-<p><label><input type="checkbox" id="sim"> Mostrar raio de distância</label><br><small>Raio hipotético de <span id="km">1</span> km</small><br><input type="range" min=".2" max="5" step=".2" value="1" id="radius" aria-label="Raio em km"></p>
-<small>Os círculos mostram distância. Não preveem intensidade, obstáculos ou disponibilidade de sinal. Torres esquemáticas, sem escala.</small>
 <details><summary>Satélite · Sentinel-2</summary><p>Prévia regional Copernicus via Earth Search. Nuvens avaliadas na cena inteira.</p><a id="sources" target="_blank" rel="noopener">Cena de 12/12/2026</a><br><a id="recent" target="_blank" rel="noopener"></a></details><p><a href="https://informacoes.anatel.gov.br/paineis/outorga-e-licenciamento/estacoes-licenciadas">Fonte • Anatel SMP</a></p></aside>
 <script src="coverage.js"></script><script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
