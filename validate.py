@@ -3,7 +3,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-for code, filename in [('1721000','data'),('1702109','1702109'),('1709500','1709500'),('1718204','1718204')]:
+for code, filename in [('1721000','data'),('1702109','1702109'),('1709500','1709500'),('1718204','1718204'),('1716109','1716109'),('1713205','1713205')]:
     raw = Path("docs",filename+".js").read_text(encoding="utf-8")
     if not raw.startswith("const dataset=") or not raw.endswith(";"):
         raise ValueError("Formato incompatível com o MCP")

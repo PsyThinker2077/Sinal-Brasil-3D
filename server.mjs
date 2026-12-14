@@ -1,13 +1,13 @@
 import {readFileSync} from 'node:fs'
 import {createInterface} from 'node:readline'
-const files={'1721000':'data','1702109':'1702109','1709500':'1709500','1718204':'1718204'}
+const files={'1721000':'data','1702109':'1702109','1709500':'1709500','1718204':'1718204','1716109':'1716109','1713205':'1713205'}
 function readCity(ibge){
  return JSON.parse(readFileSync(new URL('docs/'+files[ibge]+'.js',import.meta.url),'utf8').slice(14,-1))
 }
 const tool={name:'estacoes_palmas',description:'Consulta SMP por operadora. Cada linha contém longitude, latitude, operadora, estação e pares de geração e MHz TX.',inputSchema:{type:'object',properties:{operadora:{type:'string',enum:['CLARO','TIM','VIVO']}},required:['operadora']}}
 const regional=structuredClone(tool)
 regional.name='estacoes_municipio'
-regional.description='Estações por operadora e IBGE. Palmas 1721000, Araguaína 1702109, Gurupi 1709500 e Porto Nacional 1718204.'
+regional.description='Estações por operadora e IBGE. Palmas 1721000, Araguaína 1702109, Gurupi 1709500, Porto Nacional 1718204, Paraíso do Tocantins 1716109 e Miracema do Tocantins 1713205.'
 regional.inputSchema.properties.ibge={type:'string',enum:Object.keys(files)}
 regional.inputSchema.required.push('ibge')
 for await(const line of createInterface({input:process.stdin})){

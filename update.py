@@ -1,7 +1,7 @@
-"""Importa os quatro recortes do ZIP SMP, sem armazenar endereços ou documentos."""
+"""Importa os recortes do ZIP SMP, sem armazenar endereços ou documentos."""
 import csv, json, zipfile, sys, pathlib, collections, io
 
-cities = {'1721000':'data','1702109':'1702109','1709500':'1709500','1718204':'1718204'}
+cities = {'1721000':'data','1702109':'1702109','1709500':'1709500','1718204':'1718204','1716109':'1716109','1713205':'1713205'}
 sites = {c:collections.defaultdict(set) for c in cities}
 with zipfile.ZipFile(sys.argv[1]) as z:
     f = next(i for i in z.infolist() if i.filename.lower().endswith('.csv'))

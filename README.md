@@ -86,11 +86,11 @@ Em setembro de 2026, o 5G em Palmas abrangia, por estimativa, 16,88% da área e 
 Para atualizar, baixe o [ZIP da Anatel](https://www.anatel.gov.br/dadosabertos/paineis_de_dados/infraestrutura/cobertura_movel.zip) e execute na raiz do repositório:
 
 ```sh
-python3 importar_cobertura.py cobertura_movel.zip 1721000 1702109 1709500 1718204
+python3 importar_cobertura.py cobertura_movel.zip 1721000 1702109 1709500 1718204 1716109 1713205
 node --check docs/coverage.js
 ```
 
-O importador seleciona o CSV municipal mais recente e substitui o arquivo de indicadores. Passe juntos todos os códigos IBGE em produção. Para adicionar outra cidade, valide também seu cadastro SMP, centro e zoom e registre o recorte no catálogo de docs/app.js. As quatro cidades estão habilitadas. Um código desconhecido exibe um aviso e abre Palmas. O MCP também aceita o código IBGE.
+O importador seleciona o CSV municipal mais recente e substitui o arquivo de indicadores. Passe juntos todos os códigos IBGE em produção. Para adicionar outra cidade, valide também seu cadastro SMP, centro e zoom e registre o recorte no catálogo de docs/neon.js. As seis cidades estão habilitadas. Um código desconhecido exibe um aviso e abre Palmas. O MCP também aceita o código IBGE.
 
 A pasta estática para GitHub Pages é `/docs` na branch `main`. A página usa caminhos relativos e dispensa servidor de aplicação.
 
@@ -114,8 +114,10 @@ Use o seletor para abrir [Palmas](https://psythinker2077.github.io/Sinal-Brasil-
 | Araguaína | 81 | 75 |
 | Gurupi | 35 | 34 |
 | Porto Nacional | 34 | 33 |
+| Paraíso do Tocantins | 22 | 22 |
+| Miracema do Tocantins | 9 | 9 |
 
-Base SMP de 13/12/2026. O código IBGE vem do cadastro. A verificação regional de coordenadas ainda precisa de conferência com as divisas municipais. Use python3 update.py estacoes_smp.zip e python3 validate.py. O MCP estacoes_municipio recebe ibge como texto de sete dígitos e operadora. A consulta estacoes_palmas continua disponível.
+Base SMP de 13/12/2026. O código IBGE vem do cadastro. As 363 posições estão dentro das divisas municipais do IBGE. Use python3 update.py estacoes_smp.zip e python3 validate.py. O MCP estacoes_municipio recebe ibge como texto de sete dígitos e operadora. A consulta estacoes_palmas continua disponível.
 
 ### Imagens e atualização
 
@@ -130,3 +132,9 @@ Referências para revisão técnica no FindSkills: maplibre/maplibre-agent-skill
 O fundo é o mosaico anual de 2025 [EOxCloudless](https://cloudless.eox.at/) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025), servido por [EOX::Maps](https://maps.eox.at/). Ampliações além do nível 14 aumentam os pixels existentes. O mosaico não é ao vivo. As prévias regionais de 2026 continuam separadas. As imagens não são abrangidas pela licença de código. Não faça download em massa.
 
 Para conferir a base SMP, rode python3 limites.py na raiz após atualizar as estações. O script lê a [API de malhas do IBGE](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3), testa cada posição contra os polígonos da cidade e gera docs/limits.js. Em 14/12/2026, 332 de 332 posições ficaram dentro da malha correspondente. Isso verifica consistência territorial, sem atestar precisão de GPS ou recepção. Verifique divergências antes da publicação.
+
+## 03.03 · Seis municípios e vistas aéreas
+
+[Paraíso do Tocantins](https://psythinker2077.github.io/Sinal-Brasil-3D/?ibge=1716109) e [Miracema do Tocantins](https://psythinker2077.github.io/Sinal-Brasil-3D/?ibge=1713205) elevam o total a 385 registros em 363 posições. Indicadores de cobertura da Anatel de setembro de 2026. As prévias Sentinel-2 L2A de 12 e 2 de dezembro de 2026 têm cerca de 98% e 4% de nuvens na cena 22LGP de Paraíso e 100% e 12% na 22LGQ de Miracema. A base navegável continua sendo o mosaico de 2025.
+
+Em Palmas, abra **Vistas aéreas · 2018**. Cada foto leva à posição da câmera registrada no Wikimedia Commons, com aproximação e inclinação em 3D ou centralização em 2D. O ângulo é ilustrativo. As fotos históricas de Flávio André – MTUR (MTur Destinos) mostram a Praça dos Girassóis, a orla e o Memorial Coluna Prestes em 20 e 21 de março de 2018. Cada imagem remete à ficha de origem com a marca de domínio público (PDM) declarada pelo autor. As miniaturas são carregadas do Commons. As licenças do código não se aplicam às imagens.
