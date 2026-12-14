@@ -117,7 +117,7 @@ async function analyze(){
    comparison.push(op+' · '+(metrics?percent(metrics[0]):'sem indicador'))
   }
   comparison.push('A perda local em dB e a área municipal coberta em % têm escalas diferentes.')
-  $('comparison').textContent=comparison.join('\n')
+  $('comparison').textContent=activeFilters('gen').length===1||activeFilters('gen').length===$('gen').options.length-1?comparison.join('\n'):'Selecione uma rede ou todas para comparar a área municipal.'
   $('report').textContent=lines.join('\n')
   if(features.length && flat)flat.fitBounds(flatGrid.getBounds(),{padding:[15,15]})
   else if(features.length)map.fitBounds([[center[0]-.025,center[1]-.024],[center[0]+.025,center[1]+.024]],{padding:15,pitch:0})

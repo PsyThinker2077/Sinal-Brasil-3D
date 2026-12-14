@@ -24,9 +24,11 @@ function flatStart(){
  $('terrainStatus').textContent='O relevo 3D requer WebGL.'
  $('pitch').disabled=true
  $('probe').disabled=false
+ flat.on("moveend",declutter)
  ready=true
  clearGrid()
  renderLayers()
+ selectCentral()
 }
 function flatDraw(){
  flatPins.clearLayers()

@@ -24,33 +24,35 @@ select,button,#search{min-height:44px;font-size:16px}
 #comparison{white-space:pre-line;font-size:13px;margin-bottom:12px;line-height:1.55}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="explorer.css">
-<nav id="bar" aria-label="Visualização"><span id="mode">3D · GL</span><button id="expand" aria-expanded="false">Tela cheia</button></nav>
+<link rel="stylesheet" href="explorer.css"><link rel="stylesheet" href="neon.css">
+<nav id="bar" aria-label="Visualização"><span id="mode">3D · GL</span><button id="expand" aria-expanded="false">Tela cheia</button></nav><div id="angles"><button id="flatAngle">2D</button><button id="highAngle">3D</button></div>
 <main id="map" aria-label="Mapa de Palmas"></main><aside>
-<b id="city"></b><h1>Sinal Brasil</h1><small id="date"></small>
-<section class="official" aria-label="Cobertura municipal">
-<a href="https://informacoes.anatel.gov.br/paineis/infraestrutura/cobertura-movel" target="_blank" rel="noopener">Anatel ↗</a>
-<strong>Cobertura municipal</strong>
-<div id="municipal" aria-live="polite"></div>
-<small>Estimativa municipal. Use operadora e rede para comparar. Estação e frequência só filtram o mapa.</small>
-</section>
-<details id="compare"><summary>Comparar municípios do Tocantins</summary><p id="regional"></p><small>Indicadores municipais da Anatel. Torres disponíveis apenas em Palmas.</small></details>
+<header><div id="logo"></div><div><h1>Sinal Brasil</h1><small>MAPA 3D DE ESTAÇÕES MÓVEIS DO BRASIL</small></div></header>
+<div id="city" hidden></div>
+<select id="cities" aria-label="Município"></select>
 <p id="count" role="status"></p>
+<input id="search" type="search" placeholder="⌕   Buscar estação pelo número" aria-label="Número da estação">
+<h2>☷ &nbsp; Filtros</h2>
+<div hidden><label>Operadora<select id="op"><option value="">Todas</option></select></label>
+<label>Rede<select id="gen"><option value="">Todas as gerações</option></select></label>
+</div>
+<strong>Operadora</strong><div id="opChoices"></div>
+<strong>Rede</strong><div id="genChoices"></div>
+<h2>◉ &nbsp; Legenda <small>(estações)</small></h2>
+<div class="legend" id="legend"></div>
+<button id="go">◎ &nbsp; Analisar área</button>
+<div class="credit"><a href="https://informacoes.anatel.gov.br/paineis/infraestrutura/cobertura-movel">Anatel ↗</a> &nbsp; │ &nbsp; Simulação ilustrativa</div>
+<small id="date"></small>
+<button id="clear">Limpar filtros</button>
+<p><label><input type="checkbox" id="waves" checked> Animar estação selecionada</label><br><small>Ondas ilustrativas, sem escala de alcance.</small></p>
+<button id="pitch">Alternar 2D / 3D</button> <button id="reset">Ver cidade</button>
+<label>Frequência TX (MHz)<select id="freq"><option value="">Todas as frequências</option></select></label>
 <button id="locate">◎ Usar minha localização</button>
 <small>Consulta única. O mapa externo carrega a região exibida. A página não salva sua posição.</small>
 <small id="locationStatus" role="status"></small>
-<div class="legend" id="legend"></div>
-<label>Número da estação<input id="search" type="search" inputmode="numeric" placeholder="Digite parte do número"></label>
-
-<label>Operadora<select id="op"><option value="">Todas</option></select></label>
-<label>Rede<select id="gen"><option value="">Todas as gerações</option></select></label>
-<label>Frequência TX (MHz)<select id="freq"><option value="">Todas as frequências</option></select></label>
-<button id="clear">Limpar filtros</button>
-<p><label><input type="checkbox" id="waves"> Animar estação selecionada</label><br><small>Ondas ilustrativas, sem escala de alcance.</small></p>
-<button id="pitch">Alternar 2D / 3D</button> <button id="reset">Ver cidade</button>
-<p><label><input type="checkbox" id="terrain" disabled> Relevo 3D · escala 1×</label><br>
-<small id="terrainStatus" role="status">Elevação visual · Mapterhorn</small></p>
-<section class="heat">
+<p id="info" tabindex="-1" aria-live="polite">Selecione um ponto para consultar estações e frequências de transmissão.</p>
+<details><summary>Lista de estações</summary><div id="list"></div></details>
+<details id="analysis"><summary>Mapa de calor</summary><section class="heat">
 <strong>Mapa de calor · 5 × 5 km</strong>
 <p>Use o centro da tela ou o ponto consultado. Selecione “Todas” para comparar operadoras.</p>
 <button id="analyze" disabled>Analisar área</button> <button id="erase">Remover camada</button>
@@ -61,14 +63,21 @@ select,button,#search{min-height:44px;font-size:16px}
 <div id="report" role="status"></div><div id="comparison"></div>
 <small>Torres a 30 m e receptor a 1,5 m, por hipótese. Até 5 km por trajetória. Sem confirmação de cobertura. <a href="https://mapterhorn.com/attribution">© Mapterhorn</a></small>
 </section>
+</details><section class="official" aria-label="Cobertura municipal">
+<a href="https://informacoes.anatel.gov.br/paineis/infraestrutura/cobertura-movel" target="_blank" rel="noopener">Anatel ↗</a>
+<strong>Cobertura municipal</strong>
+<div id="municipal" aria-live="polite"></div>
+<small>Estimativa municipal. Use operadora e rede para comparar. Estação e frequência só filtram o mapa.</small>
+</section>
+<details id="compare"><summary>Comparar municípios do Tocantins</summary><p id="regional"></p><small>Indicadores municipais da Anatel. Estações disponíveis nas quatro cidades.</small></details>
+<p><label><input type="checkbox" id="terrain" disabled> Relevo 3D · escala 1×</label><br>
+<small id="terrainStatus" role="status">Elevação visual · Mapterhorn</small></p>
 <button id="probe" disabled aria-pressed="false">Consultar ponto no mapa</button>
 <div id="reading" role="status">Escolha um ponto para calcular a distância até a estação filtrada mais próxima.</div>
 <small>Distância geográfica e perda teórica em espaço livre. O cálculo ignora relevo, prédios, potência e orientação. A cobertura permanece desconhecida.</small>
 <p><label><input type="checkbox" id="sim"> Mostrar raio de distância</label><br><small>Raio hipotético de <span id="km">1</span> km</small><br><input type="range" min=".2" max="5" step=".2" value="1" id="radius" aria-label="Raio em km"></p>
 <small>Os círculos mostram distância. Não preveem intensidade, obstáculos ou disponibilidade de sinal. Torres esquemáticas, sem escala.</small>
-<p id="info" tabindex="-1" aria-live="polite">Selecione um ponto para consultar estações e frequências de transmissão.</p>
-<details><summary>Lista de estações</summary><div id="list"></div></details>
-<p><a href="https://informacoes.anatel.gov.br/paineis/outorga-e-licenciamento/estacoes-licenciadas">Fonte • Anatel SMP</a></p></aside>
-<script src="coverage.js"></script><script src="data.js"></script><script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+<details><summary>Satélite · Sentinel-2</summary><p>Prévia regional Copernicus via Earth Search. Nuvens avaliadas na cena inteira.</p><a id="sources" target="_blank" rel="noopener">Cena de 12/12/2026</a><br><a id="recent" target="_blank" rel="noopener"></a></details><p><a href="https://informacoes.anatel.gov.br/paineis/outorga-e-licenciamento/estacoes-licenciadas">Fonte • Anatel SMP</a></p></aside>
+<script src="coverage.js"></script><script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="explorer.js"></script><script src="analysis.js"></script><script src="app.js"></script></html>
+<script src="explorer.js"></script><script src="analysis.js"></script><script src="neon.js"></script></html>

@@ -1,8 +1,5 @@
 const $=id=>document.getElementById(id)
-const catalog={'1721000':{data:dataset,center:[-48.323,-10.22],zoom:11}}
-const requested=new URLSearchParams(location.search).get('ibge')
-const ibge=Object.hasOwn(catalog,requested)?requested:'1721000'
-const city=catalog[ibge], official=coverageByIBGE[ibge], rows=city.data.sites
+const official=coverageByIBGE[ibge],rows=dataset.sites
 const cityName=official.name+' / '+official.uf
 $('city').textContent='◈  '+cityName.toUpperCase()
 document.title='Sinal Brasil • '+cityName
@@ -11,6 +8,10 @@ if(requested && requested!==ibge)$('city').prepend('Recorte indisponível. Exibi
 const percent=n=>n.toLocaleString('pt-BR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2})
 function municipal(){
  const op=$('op').value||'Todas',tech=$('gen').value||'Todas'
+ if(['op','gen'].some(id=>{const n=activeFilters(id).length;return n!==1&&n!==$(id).options.length-1})){
+  $('municipal').textContent=$('regional').textContent='Selecione uma ou todas as opções por filtro para consultar indicadores.'
+  return
+ }
  $('regional').textContent=['Área coberta · '+official.period+' · '+op+' / '+tech,...Object.values(coverageByIBGE).map(c=>{
   const v=c.networks[tech]?.[op]
   return c.name+' · '+(v?percent(v[0]):'sem indicador')
@@ -32,11 +33,11 @@ function municipal(){
   panel.append(line,bar)
  })
 }
-$('date').textContent='Anatel • arquivo de '+city.data.date.split('-').reverse().join('/')
+$('date').textContent='Anatel • arquivo de '+dataset.date.split('-').reverse().join('/')
 for(const [name,values] of [['op',rows.map(r=>r[2])],['gen',rows.flatMap(r=>r[4].map(f=>f[0]))]])
  for(const v of [...new Set(values)].sort()) $(name).add(new Option(v,v))
-const colors={TIM:'#2977ff',CLARO:'#ff405d',VIVO:'#aa50ff'}
-const shared='#00c7a2'
+const colors={TIM:'#329aff',CLARO:'#ff405d',VIVO:'#c550ff'}
+const shared='#f1b75b'
 for(const [name,color] of [...Object.entries(colors),['Vários registros',shared]]){
  const item=document.createElement('span')
  item.textContent=name
@@ -52,6 +53,7 @@ function show(key){
  const group=points.get(key)
  if(!group)return
  selected=group[0].slice(0,2)
+ symbolsForStations()
  pulse()
  $('info').textContent=group.map(([x,y,op,id,fs])=>op+' • '+id+' · '+y+', '+x+'\n'+fs.map(([g,f])=>g+' · '+(f?f+' MHz':'sem frequência')).join('\n')).join('\n\n')
 }
@@ -103,12 +105,13 @@ function draw(){
  points=new Map()
  $('list').replaceChildren()
  $('info').textContent='Selecione um ponto ou uma estação da lista.'
+ const ops=activeFilters('op'),gens=activeFilters('gen')
  let total=0
  for(const [x,y,o,id,fs] of rows){
   if(!id.includes($('search').value.trim()))continue
   const filtered=fs.filter(([g,f])=>
-   (!$('gen').value||g===$('gen').value)&&(!$('freq').value||f===$('freq').value))
-  if(!filtered.length||($('op').value&&o!==$('op').value))continue
+   gens.includes(g)&&(!$('freq').value||f===$('freq').value))
+  if(!filtered.length||!ops.includes(o))continue
   const key=x+','+y
   if(!points.has(key))points.set(key,[])
   points.get(key).push([x,y,o,id,filtered]); total++
@@ -127,6 +130,7 @@ function renderLayers(){
  $('radius').disabled=!$('sim').checked
  $('km').textContent=$('radius').value.replace('.',',')
  if(!ready)return
+ symbolsForStations()
  if(flat)return flatDraw()
  const pins=[],disks=[]
  for(const [key,group] of points){
@@ -146,16 +150,18 @@ for(const id of filters)$(id).oninput=draw
 for(const id of ['radius','sim'])$(id).oninput=renderLayers
 $('clear').onclick=()=>{
  for(const id of filters)$(id).value=''
+ for(const input of document.querySelectorAll('#opChoices input,#genChoices input'))input.checked=true
  draw()
  $('search').focus()
 }
 $("analyze").onclick=analyze
 $("erase").onclick=clearGrid
+setupNeon()
 draw()
-const view={center:city.center,zoom:city.zoom,pitch:48,bearing:0}
+const view={center:city.center,zoom:city.zoom,pitch:58,bearing:0}
 try{
  if(new URLSearchParams(location.search).get('modo')==='2d')throw Error('2D')
- map=new maplibregl.Map({container:'map',...view,style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},layers:[{id:'base',type:'raster',source:'osm',paint:{'raster-saturation':-.75,'raster-brightness-max':.72}}]}})
+ map=new maplibregl.Map({container:'map',...view,style:neonStyle,maxPitch:75})
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}))
  map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-left')
  map.on('load',()=>{
@@ -163,7 +169,9 @@ try{
   map.addLayer({id:'heat',source:'grid',type:'fill',paint:{'fill-color':['get','color'],'fill-opacity':.58}})
   map.addLayer({id:'area',source:'disks',type:'fill',paint:{'fill-color':['get','color'],'fill-opacity':.14}})
   map.addLayer({id:'tower',source:'pins',type:'fill-extrusion',paint:{'fill-extrusion-color':['get','color'],'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','height']}})
+  map.on("moveend",declutter)
   ready=true;clearGrid();renderLayers()
+  selectCentral()
   $('terrain').disabled=$('probe').disabled=false
   $('terrain').onchange=()=>{
    if($('terrain').checked && !map.getSource('dem')){
@@ -199,3 +207,13 @@ try{
  flatStart()
 }
 initExplorer()
+function updateAngle(){
+ const raised=!!map&&map.getPitch()>1
+ $('flatAngle').classList.toggle('current',!raised)
+ $('highAngle').classList.toggle('current',raised)
+}
+$('flatAngle').onclick=()=>map?.easeTo({pitch:0})
+$('highAngle').onclick=()=>map?.easeTo({pitch:58})
+$('highAngle').disabled=!map
+map?.on('pitchend',updateAngle)
+updateAngle()
