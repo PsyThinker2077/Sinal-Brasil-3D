@@ -122,3 +122,11 @@ Base SMP de 13/12/2026. O código IBGE vem do cadastro. A verificação regional
 O painel Satélite abre prévias regionais Sentinel-2 L2A do Copernicus via Earth Search. A data de aquisição e a fração de nuvens referem-se à cena inteira. A posição do município dentro da cena varia. Fotografias aéreas de terceiros exigem licença e crédito antes da incorporação. Para cada cidade nova, consultar o catálogo por centro e pontos de interesse, registrar aquisição, fonte, nuvens, resolução e licença, conferir visualmente e atualizar as referências em docs/neon.js. Conservar a última cena útil quando a mais recente estiver encoberta.
 
 Referências para revisão técnica no FindSkills: maplibre/maplibre-agent-skills (maplibre-tile-sources e maplibre-pmtiles-patterns), fetcher-sh/fetcher-skills (google-maps), onewave-ai/claude-skills (screenshot-to-code) e imaginasean/lookbook (d3-animated-interactive-websites). Revisar origem, permissões e mudanças antes de instalar.
+
+## 03.02 · Satélite e limites do IBGE
+
+[Abrir por satélite](https://psythinker2077.github.io/Sinal-Brasil-3D/?base=satelite) ou [usar 2D leve](https://psythinker2077.github.io/Sinal-Brasil-3D/?base=satelite&modo=2d). Use **Satélite** e **Neon** na barra superior. A troca preserva a câmera, os filtros e a análise. A opção acompanha o link e o município. O contorno amarelo tracejado marca a divisa municipal e pode ser ocultado.
+
+O fundo é o mosaico anual de 2025 [EOxCloudless](https://cloudless.eox.at/) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025), servido por [EOX::Maps](https://maps.eox.at/). Ampliações além do nível 14 aumentam os pixels existentes. O mosaico não é ao vivo. As prévias regionais de 2026 continuam separadas. As imagens não são abrangidas pela licença de código. Não faça download em massa.
+
+Para conferir a base SMP, rode python3 limites.py na raiz após atualizar as estações. O script lê a [API de malhas do IBGE](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3), testa cada posição contra os polígonos da cidade e gera docs/limits.js. Em 14/12/2026, 332 de 332 posições ficaram dentro da malha correspondente. Isso verifica consistência territorial, sem atestar precisão de GPS ou recepção. Verifique divergências antes da publicação.
