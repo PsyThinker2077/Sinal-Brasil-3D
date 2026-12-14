@@ -86,10 +86,20 @@ Em setembro de 2026, o 5G em Palmas abrangia, por estimativa, 16,88% da área e 
 Para atualizar, baixe o [ZIP da Anatel](https://www.anatel.gov.br/dadosabertos/paineis_de_dados/infraestrutura/cobertura_movel.zip) e execute na raiz do repositório:
 
 ```sh
-python3 importar_cobertura.py cobertura_movel.zip 1721000
+python3 importar_cobertura.py cobertura_movel.zip 1721000 1702109 1709500 1718204
 node --check docs/coverage.js
 ```
 
-O importador seleciona o CSV municipal mais recente e substitui o arquivo de indicadores. Passe juntos todos os códigos IBGE em produção. Para adicionar outra cidade, valide também seu cadastro SMP, centro e zoom e registre o recorte no catálogo de docs/app.js. Apenas Palmas está habilitada. Um código desconhecido exibe um aviso e abre Palmas. O importador SMP e o MCP continuam específicos do piloto.
+O importador seleciona o CSV municipal mais recente e substitui o arquivo de indicadores. Passe juntos todos os códigos IBGE em produção. Para adicionar outra cidade, valide também seu cadastro SMP, centro e zoom e registre o recorte no catálogo de docs/app.js. Apenas Palmas está habilitada para o mapa de estações. Um código desconhecido exibe um aviso e abre Palmas. O importador SMP e o MCP continuam específicos do piloto.
 
 A pasta estática para GitHub Pages é `/docs` na branch `main`. A página usa caminhos relativos e dispensa servidor de aplicação.
+
+### 02.05 · Exploração e acessibilidade
+
+[Mapa público](https://psythinker2077.github.io/Sinal-Brasil-3D/) · [Abrir diretamente em 2D](https://psythinker2077.github.io/Sinal-Brasil-3D/?modo=2d)
+
+- **Tela cheia** recolhe o painel. Para voltar, clique em **Mostrar painel** ou pressione Esc.
+- **2D leve** usa Leaflet e OpenStreetMap quando a inicialização WebGL falha. Inclui filtros, pontos, raio, grade e consulta manual. As torres volumétricas e o relevo visual precisam de WebGL. A consulta pela lista continua disponível se as duas bibliotecas falharem.
+- **Animar estação selecionada** exibe pulsos ilustrativos no ponto escolhido. Com redução de movimento ativa, o destaque fica estático. A animação não representa velocidade, alcance ou potência.
+- **Usar minha localização** solicita uma leitura única do navegador. Para evitar extrapolações, a consulta só é aplicada a até 10 km de alguma estação do piloto. A página não grava a posição em disco. Provedores externos de mapas e altitude podem inferir a região pelos blocos requisitados. **Ver cidade** remove o ponto.
+- **Comparar municípios do Tocantins** exibe área coberta em Palmas, Araguaína, Gurupi e Porto Nacional. Os filtros Rede e Operadora atualizam a comparação. As três novas cidades ainda não possuem estações no mapa.
