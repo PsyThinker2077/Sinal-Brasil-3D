@@ -11,6 +11,10 @@ if(requested && requested!==ibge)$('city').prepend('Recorte indisponível. Exibi
 const percent=n=>n.toLocaleString('pt-BR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2})
 function municipal(){
  const op=$('op').value||'Todas',tech=$('gen').value||'Todas'
+ $('regional').textContent=['Área coberta · '+official.period+' · '+op+' / '+tech,...Object.values(coverageByIBGE).map(c=>{
+  const v=c.networks[tech]?.[op]
+  return c.name+' · '+(v?percent(v[0]):'sem indicador')
+ })].join('\n')
  const values=official.networks[tech]?.[op]
  const panel=$('municipal'),label=document.createElement('p')
  label.textContent=official.period.replace('-','/')+' · '+(op==='Todas'?'Todas as operadoras':op)+' · '+(tech==='Todas'?'todas as redes':tech)
@@ -47,10 +51,13 @@ let map,ready=false,points
 function show(key){
  const group=points.get(key)
  if(!group)return
+ selected=group[0].slice(0,2)
+ pulse()
  $('info').textContent=group.map(([x,y,op,id,fs])=>op+' • '+id+' · '+y+', '+x+'\n'+fs.map(([g,f])=>g+' · '+(f?f+' MHz':'sem frequência')).join('\n')).join('\n\n')
 }
 function polygon([x,y],meters,key,color,height){
- const ring=Array.from({length:48},(_,i)=>[x+meters*Math.cos(i*Math.PI/24)/(111320*Math.cos(y*Math.PI/180)),y+meters*Math.sin(i*Math.PI/24)/111320])
+ const length=height?10:48
+ const ring=Array.from({length},(_,i)=>[x+meters*Math.cos(i*2*Math.PI/length)/(111320*Math.cos(y*Math.PI/180)),y+meters*Math.sin(i*2*Math.PI/length)/111320])
  ring.push(ring[0])
  return {type:'Feature',properties:{key,color,height},geometry:{type:'Polygon',coordinates:[ring]}}
 }
@@ -86,9 +93,11 @@ function readPoint(){
 function armProbe(active){
  $('probe').setAttribute('aria-pressed',String(active))
  $('probe').textContent=active?'Clique no mapa · cancelar':'Consultar ponto no mapa'
- map.getCanvas().style.cursor=active?'crosshair':''
+ $('map').style.cursor=active?'crosshair':''
 }
 function draw(){
+ selected=null
+ pulse()
  municipal()
  clearGrid()
  points=new Map()
@@ -106,7 +115,7 @@ function draw(){
   const button=document.createElement('button')
   button.textContent=o+' · '+id
   button.style.borderColor=colors[o]
-  button.onclick=()=>{show(key);map?.flyTo({center:[x,y],zoom:15});$('info').focus()}
+  button.onclick=()=>{show(key);if(flat)flat.setView([y,x],15);else map?.flyTo({center:[x,y],zoom:15});$('info').focus()}
   $('list').append(button)
  }
  $('count').textContent=total+' registros em '+points.size+' pontos'
@@ -118,11 +127,12 @@ function renderLayers(){
  $('radius').disabled=!$('sim').checked
  $('km').textContent=$('radius').value.replace('.',',')
  if(!ready)return
+ if(flat)return flatDraw()
  const pins=[],disks=[]
  for(const [key,group] of points){
   const c=group.length>1?shared:colors[group[0][2]]
   // Base, mastro, painel e baliza são símbolos ampliados.
-  for(const [width,base,top,tint] of [[46,0,30,c],[14,30,280,c],[36,220,265,c],[19,280,313,'#f4fcff']]){
+  for(const [width,base,top,tint] of [[46,0,18,c],[25,18,65,c],[15,65,205,c],[32,135,146,'#dbfffa'],[32,201,211,'#dbfffa'],[21,211,266,c],[32,266,275,c],[6,275,313,'#f4fcff'],[10,313,325,'#ff6085']]){
    const part=polygon(group[0],width,key,tint,top)
    part.properties.base=base
    pins.push(part)
@@ -144,6 +154,7 @@ $("erase").onclick=clearGrid
 draw()
 const view={center:city.center,zoom:city.zoom,pitch:48,bearing:0}
 try{
+ if(new URLSearchParams(location.search).get('modo')==='2d')throw Error('2D')
  map=new maplibregl.Map({container:'map',...view,style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},layers:[{id:'base',type:'raster',source:'osm',paint:{'raster-saturation':-.75,'raster-brightness-max':.72}}]}})
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}))
  map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-left')
@@ -171,16 +182,10 @@ try{
     $('terrainStatus').textContent='Relevo indisponível. Tente novamente.'
    }
   })
-  $('probe').onclick=()=>armProbe($('probe').getAttribute('aria-pressed')!=='true')
+  map.on('pitchend',()=>{$('mode').textContent=map.getPitch()>1?'3D · GL':'2D · GL'})
   map.on('click',e=>{
    if($('probe').getAttribute('aria-pressed')==='true'){
-    clearGrid()
-    probePoint=e.lngLat.wrap().toArray()
-    marker??=new maplibregl.Marker({color:'#77ffe3'})
-    marker.setLngLat(probePoint).addTo(map)
-    armProbe(false)
-    readPoint()
-    $('reading').scrollIntoView({block:'nearest'})
+    setProbe(e.lngLat.wrap().toArray())
     return
    }
    const hit=map.queryRenderedFeatures(e.point,{layers:['tower']})[0]
@@ -188,16 +193,9 @@ try{
   })
  })
  $('pitch').onclick=()=>map.easeTo({pitch:map.getPitch()>1?0:55})
- $('reset').onclick=()=>{
-  clearGrid()
-  marker?.remove()
-  probePoint=null
-  armProbe(false)
-  $('reading').textContent='Escolha um ponto para consultar.'
-  map.flyTo(view)
- }
-}catch(error){
+ }catch(error){
+ map?.remove()
  map=undefined
- $('map').textContent='Mapa indisponível. Consulte a lista de estações.'
- for(const id of ['pitch','reset','sim'])$(id).disabled=true
+ flatStart()
 }
+initExplorer()

@@ -83,7 +83,7 @@ function localGrid(center,sites,z){
 let revision=0
 function clearGrid(){
  revision++
- if(ready)map.getSource('grid').setData({type:'FeatureCollection',features:[]})
+ if(ready)setGrid([])
  $('report').textContent=''
  $('comparison').textContent=''
  $('analyze').disabled=!ready
@@ -91,7 +91,7 @@ function clearGrid(){
 async function analyze(){
  clearGrid()
  const current=revision
- const center=probePoint||map.getCenter().wrap().toArray()
+ const center=probePoint||(flat?[flat.getCenter().lng,flat.getCenter().lat]:map.getCenter().wrap().toArray())
  const sites=[...points.values()].flat().filter(r=>distanceKm(center,r)<9)
   .map(r=>[...r,Math.min(...r[4].map(pair=>mhz(pair[1])))])
  if(!sites.length){
@@ -104,7 +104,7 @@ async function analyze(){
   const z=await elevation(center)
   if(current!==revision)return
   const {features,stats,counts}=localGrid(center,sites,z)
-  map.getSource('grid').setData({type:'FeatureCollection',features})
+  setGrid(features)
   const lines=['625 células · '+(625-features.length)+' sem trajetória elegível',
    counts[4]+' com possível obstrução · '+counts[5]+' sem perfil conclusivo']
   for(const [op,s] of stats){
@@ -119,7 +119,8 @@ async function analyze(){
   comparison.push('A perda local em dB e a área municipal coberta em % têm escalas diferentes.')
   $('comparison').textContent=comparison.join('\n')
   $('report').textContent=lines.join('\n')
-  if(features.length)map.fitBounds([[center[0]-.025,center[1]-.024],[center[0]+.025,center[1]+.024]],{padding:15,pitch:0})
+  if(features.length && flat)flat.fitBounds(flatGrid.getBounds(),{padding:[15,15]})
+  else if(features.length)map.fitBounds([[center[0]-.025,center[1]-.024],[center[0]+.025,center[1]+.024]],{padding:15,pitch:0})
  }catch{
   if(current===revision)$('report').textContent='Falha na análise. Tente novamente.'
  }finally{

@@ -23,6 +23,9 @@ select,button,#search{min-height:44px;font-size:16px}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,#9978ff,#5fffdd)}
 #comparison{white-space:pre-line;font-size:13px;margin-bottom:12px;line-height:1.55}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="explorer.css">
+<nav id="bar" aria-label="Visualização"><span id="mode">3D · GL</span><button id="expand" aria-expanded="false">Tela cheia</button></nav>
 <main id="map" aria-label="Mapa de Palmas"></main><aside>
 <b id="city"></b><h1>Sinal Brasil</h1><small id="date"></small>
 <section class="official" aria-label="Cobertura municipal">
@@ -31,7 +34,11 @@ select,button,#search{min-height:44px;font-size:16px}
 <div id="municipal" aria-live="polite"></div>
 <small>Estimativa municipal. Use operadora e rede para comparar. Estação e frequência só filtram o mapa.</small>
 </section>
+<details id="compare"><summary>Comparar municípios do Tocantins</summary><p id="regional"></p><small>Indicadores municipais da Anatel. Torres disponíveis apenas em Palmas.</small></details>
 <p id="count" role="status"></p>
+<button id="locate">◎ Usar minha localização</button>
+<small>Consulta única. O mapa externo carrega a região exibida. A página não salva sua posição.</small>
+<small id="locationStatus" role="status"></small>
 <div class="legend" id="legend"></div>
 <label>Número da estação<input id="search" type="search" inputmode="numeric" placeholder="Digite parte do número"></label>
 
@@ -39,6 +46,7 @@ select,button,#search{min-height:44px;font-size:16px}
 <label>Rede<select id="gen"><option value="">Todas as gerações</option></select></label>
 <label>Frequência TX (MHz)<select id="freq"><option value="">Todas as frequências</option></select></label>
 <button id="clear">Limpar filtros</button>
+<p><label><input type="checkbox" id="waves"> Animar estação selecionada</label><br><small>Ondas ilustrativas, sem escala de alcance.</small></p>
 <button id="pitch">Alternar 2D / 3D</button> <button id="reset">Ver cidade</button>
 <p><label><input type="checkbox" id="terrain" disabled> Relevo 3D · escala 1×</label><br>
 <small id="terrainStatus" role="status">Elevação visual · Mapterhorn</small></p>
@@ -62,4 +70,5 @@ select,button,#search{min-height:44px;font-size:16px}
 <details><summary>Lista de estações</summary><div id="list"></div></details>
 <p><a href="https://informacoes.anatel.gov.br/paineis/outorga-e-licenciamento/estacoes-licenciadas">Fonte • Anatel SMP</a></p></aside>
 <script src="coverage.js"></script><script src="data.js"></script><script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
-<script src="analysis.js"></script><script src="app.js"></script></html>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="explorer.js"></script><script src="analysis.js"></script><script src="app.js"></script></html>

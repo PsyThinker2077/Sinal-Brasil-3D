@@ -1,0 +1,21 @@
+body{background:#070918;color:#edf3ff;color-scheme:dark}
+aside{background:radial-gradient(ellipse at 0 0,#242044 0,transparent 340px),#0a0d1c;scrollbar-color:#575087 #0c1020}
+#city,#mode{font:600 12px ui-monospace,monospace;letter-spacing:1.5px;color:#67ffdc}
+h1{font-size:36px;font-weight:800;letter-spacing:-1.8px}
+h1:after{content:' 3D';color:#b592ff}
+button,select,#search{border:1px solid #49426e;background:#1a1c36}
+button:hover{border-color:#74ffdc;color:#74ffdc}
+#count{border-block:1px solid #423967;padding:12px 0;font:600 15px ui-monospace,monospace}
+#map{isolation:isolate;background:#11172c}
+.leaflet-tile-pane{filter:grayscale(.86) brightness(.74)}
+#bar{position:fixed;top:12px;left:352px;z-index:3;display:flex;align-items:center;gap:10px;background:#0a0d20ed;border:1px solid #51457c;border-radius:12px;padding:0 10px;box-shadow:0 6px 20px #08091842}
+#bar button{font-size:13px;background:transparent;border:0;padding:6px;margin:0}
+.wide aside{display:none}.wide main{inset:0}.wide #bar{left:10px}
+#locate{width:100%}#locationStatus{color:#82ffdc;display:block}
+#regional{white-space:pre-line;font-size:13px;line-height:1.7}
+.wave,.radio{pointer-events:none}
+.wave:before,.wave:after{content:'';position:absolute;left:-12px;top:-12px;width:22px;height:22px;border:1px solid #70ffdc;border-radius:100%;box-shadow:0 0 6px #7c49ff;animation:ripple 2.6s linear infinite}
+.wave:after{animation-delay:-1.3s}
+@keyframes ripple{from{transform:scale(.5);opacity:1}to{transform:scale(5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.wave:before,.wave:after{animation:none}}
+@media(max-width:700px){#bar{left:8px;top:8px;gap:4px;padding:0 6px}#mode{font-size:10px}h1{font-size:30px}}
