@@ -2,6 +2,8 @@ const catalog={
  '1721000':{center:[-48.323,-10.22],zoom:13.6,file:'data'},
  '1702109':{center:[-48.21,-7.19],zoom:13.6,file:'1702109'},
  '1709500':{center:[-49.07,-11.73],zoom:13.6,file:'1709500'},
+ '1716109':{center:[-48.88,-10.175],zoom:13.6,file:'1716109'},
+ '1713205':{center:[-48.395,-9.565],zoom:13.6,file:'1713205'},
  '1718204':{center:[-48.42,-10.71],zoom:13.6,file:'1718204'}
 }
 const requested=new URLSearchParams(location.search).get('ibge')
@@ -93,6 +95,8 @@ function activeFilters(id){
  return [...$(id+'Choices').querySelectorAll(':checked')].map(box=>box.value)
 }
 const media={"1721000": ["https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/22/L/GP/2026/12/S2B_22LGP_20261212_0_L2A/preview.jpg", "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/22/L/GP/2026/12/S2B_22LGP_20261202_0_L2A/preview.jpg", "2026-12-02"], "1702109": ["https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/22/M/GT/2026/12/S2B_22MGT_20261212_0_L2A/preview.jpg", "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/22/M/GT/2026/12/S2C_22MGT_20261207_0_L2A/preview.jpg", "2026-12-07"], "1709500": ["https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/22/L/GN/2026/12/S2B_22LGN_20261212_0_L2A/preview.jpg", "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/22/L/GN/2026/12/S2B_22LGN_20261202_0_L2A/preview.jpg", "2026-12-02"], "1718204": ["https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/22/L/GP/2026/12/S2B_22LGP_20261212_0_L2A/preview.jpg", "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/22/L/GP/2026/12/S2B_22LGP_20261202_0_L2A/preview.jpg", "2026-12-02"]}
+media["1716109"]=media["1721000"]
+media["1713205"]=media["1721000"].map(s=>s.replaceAll("GP","GQ"))
 function selectCentral(){
  if(!points.size)return
  const closest=[...points].sort((a,b)=>distanceKm(a[1][0],city.center)-distanceKm(b[1][0],city.center))[0]

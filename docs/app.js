@@ -268,3 +268,34 @@ function setupSatellite(){
  button.onclick=()=>toggle(!on)
  if(new URLSearchParams(location.search).get('base')==='satelite')toggle(true)
 }
+
+// Coordenadas da câmera registradas no Commons, independentes das estações.
+if(ibge==='1721000'){
+ $('archive').hidden=false
+ const views=[
+  ['Praça dos Girassóis',[-48.337782,-10.184590],20,'a/a6','Palacio_Governo_Pca_Girassois_Palmas_TO_(26235811977)'],
+  ['Memorial Coluna Prestes',[-48.334072,-10.187925],21,'7/7d','Memorial_Coluna_Prestes_Niemayer_Palmas_TO_(26235814587)'],
+  ['Orla do Tocantins',[-48.366435,-10.185447],20,'6/6b','Praia_Rio_Tocantins_Orla_Palmas_TO_(27234523448)']
+ ]
+ for(const [title,center,day,path,key] of views){
+  const file='Flavioandre_'+key+'.jpg'
+  const photo=new Image(),jump=document.createElement('button'),source=document.createElement('a')
+  photo.loading='lazy'
+  photo.alt=''
+  photo.onerror=()=>photo.remove()
+  photo.src='https://upload.wikimedia.org/wikipedia/commons/thumb/'+path+'/'+file+'/960px-'+file
+  jump.append(photo,title+' ↗')
+  jump.disabled=!map&&!flat
+  jump.onclick=()=>{
+   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1200
+   if(flat)flat.setView(latLng(center),16,{animate:false})
+   else map.easeTo({center,zoom:15.6,pitch:60,bearing:-25,duration})
+   $('map').scrollIntoView({block:'nearest'})
+  }
+  source.href='https://commons.wikimedia.org/wiki/File:'+file
+  source.target='_blank'
+  source.rel='noopener'
+  source.textContent=day+'/03/2018 · Original no Wikimedia Commons'
+  $('photos').append(jump,source)
+ }
+}
