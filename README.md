@@ -61,14 +61,14 @@ Ainda faltam medições de campo e validação em aparelhos físicos. Os círcul
 ### 02.02 · Relevo e consulta de um ponto
 
 1. Ative **Relevo 3D** para exibir o terreno com escala vertical 1×. A camada usa [Mapterhorn](https://mapterhorn.com/attribution) via Terrarium e precisa de internet. As torres são símbolos ampliados. A dimensão das peças não representa altura de antena.
-2. Clique em **Consultar ponto no mapa** e depois no local desejado. Os filtros delimitam as estações candidatas. O marcador permanece no local enquanto você compara operadoras. **Ver cidade** encerra a consulta.
-3. Ative o raio para saber se há algum registro filtrado dentro da distância escolhida. A estação mais próxima pode não ser a que atende o local. O recorte de Palmas exclui antenas de municípios vizinhos.
+2. Clique em **Consultar ponto no mapa** e depois no local desejado. Os filtros delimitam as estações candidatas. O marcador permanece no local enquanto você compara operadoras. **Centralizar cidade** encerra a consulta.
+3. Ajuste o raio para saber se há algum registro filtrado dentro da distância escolhida. A estação mais próxima pode não ser a que atende o local. O recorte de Palmas exclui antenas de municípios vizinhos.
 
 A distância é calculada pela fórmula de Haversine com raio terrestre de 6.371 km. Para distâncias a partir de 10 m, usamos a aproximação de espaço livre da [UIT-R P.525](https://www.itu.int/rec/R-REC-P.525-5-202411-I/en), com perda em dB igual a 32,4 + 20 log10(f em MHz) + 20 log10(d em km). Exemplo de controle: 1.000 MHz a 1 km resulta em 92,4 dB. O limite de 10 m é uma escolha da interface. A estimativa usa distância horizontal e ignora obstáculos, terreno, potência, ganhos e orientação. Não há estimativa de potência recebida em dBm. Para afirmar ausência de sinal, precisamos de evidências de campo.
 
 ### 02.03 · Mapa de calor e comparação por operadora
 
-Em Palmas, escolha **Todas** e **Analisar área**. A grade fica centrada no último ponto consultado ou, sem marcador, no centro do mapa. **Ver cidade** remove o marcador. A grade permanece no lugar ao navegar. Mudar os filtros ou consultar outro ponto remove a análise anterior. Para comparar a mesma faixa de frequência, selecione a frequência TX antes de analisar.
+Em Palmas, escolha **Todas** e **Analisar área**. A grade fica centrada no último ponto consultado ou, sem marcador, no centro do mapa. **Centralizar cidade** remove o marcador. A grade permanece no lugar ao navegar. Mudar os filtros ou consultar outro ponto remove a análise anterior. Para comparar a mesma faixa de frequência, selecione a frequência TX antes de analisar.
 
 - **Área:** 25 × 25 células de aproximadamente 200 m. A distância de cada centro às estações elegíveis deve estar entre 10 m e 5 km. Esse limite é independente do controle de círculos.
 - **Cores:** cada operadora usa a menor perda teórica entre as frequências e estações filtradas em cada célula. A grade conjunta exibe a menor dessas perdas. As faixas são <90, de 90 a <100, de 100 a <110 e ≥110 dB. São intervalos visuais, sem classificação de qualidade.
@@ -86,11 +86,11 @@ Em setembro de 2026, o 5G em Palmas abrangia, por estimativa, 16,88% da área e 
 Para atualizar, baixe o [ZIP da Anatel](https://www.anatel.gov.br/dadosabertos/paineis_de_dados/infraestrutura/cobertura_movel.zip) e execute na raiz do repositório:
 
 ```sh
-python3 importar_cobertura.py cobertura_movel.zip 1721000 1702109 1709500 1718204 1716109 1713205
+python3 importar_cobertura.py cobertura_movel.zip 1721000 1702109 1709500 1718204 1716109 1713205 1705508 1709302
 node --check docs/coverage.js
 ```
 
-O importador seleciona o CSV municipal mais recente e substitui o arquivo de indicadores. Passe juntos todos os códigos IBGE em produção. Para adicionar outra cidade, valide também seu cadastro SMP, centro e zoom e registre o recorte no catálogo de docs/neon.js. As seis cidades estão habilitadas. Um código desconhecido exibe um aviso e abre Palmas. O MCP também aceita o código IBGE.
+O importador seleciona o CSV municipal mais recente e substitui o arquivo de indicadores. Passe juntos todos os códigos IBGE em produção. Para adicionar outra cidade, valide também seu cadastro SMP, centro e zoom e registre o recorte no catálogo de docs/neon.js. As oito cidades estão habilitadas. Um código desconhecido exibe um aviso e abre Palmas. O MCP também aceita o código IBGE.
 
 A pasta estática para GitHub Pages é `/docs` na branch `main`. A página usa caminhos relativos e dispensa servidor de aplicação.
 
@@ -101,8 +101,8 @@ A pasta estática para GitHub Pages é `/docs` na branch `main`. A página usa c
 - **Tela cheia** recolhe o painel. Para voltar, clique em **Mostrar painel** ou pressione Esc.
 - **2D leve** usa Leaflet e OpenStreetMap quando a inicialização WebGL falha. Inclui filtros, pontos, raio, grade e consulta manual. As torres volumétricas e o relevo visual precisam de WebGL. A consulta pela lista continua disponível se as duas bibliotecas falharem.
 - **Animar estação selecionada** exibe pulsos ilustrativos no ponto escolhido. Com redução de movimento ativa, o destaque fica estático. A animação não representa velocidade, alcance ou potência.
-- **Usar minha localização** solicita uma leitura única do navegador. Para evitar extrapolações, a consulta só é aplicada a até 10 km de alguma estação do piloto. A página não grava a posição em disco. Provedores externos de mapas e altitude podem inferir a região pelos blocos requisitados. **Ver cidade** remove o ponto.
-- **Comparar municípios do Tocantins** exibe área coberta em Palmas, Araguaína, Gurupi e Porto Nacional. Os filtros Rede e Operadora atualizam a comparação. A etapa 03.01 incluiu as estações das três cidades.
+- **Minha localização** usa a mira no mapa. Após a permissão, a posição e a precisão são atualizadas até tocar em **Parar**, centralizar a cidade ou sair da página. Toque na mira novamente para recentralizar. O mapa continua no município escolhido mesmo ao localizar você fora dele. A distância considera apenas os pontos filtrados dessa cidade. A página não armazena sua posição em disco. Os provedores de mapas podem inferir a região pelos blocos solicitados.
+- **Comparar municípios do Tocantins** mostra os indicadores dos oito municípios conforme os filtros de operadora e rede.
 
 ## 03.01 · Cidade Neon
 
@@ -116,8 +116,10 @@ Use o seletor para abrir [Palmas](https://psythinker2077.github.io/Sinal-Brasil-
 | Porto Nacional | 34 | 33 |
 | Paraíso do Tocantins | 22 | 22 |
 | Miracema do Tocantins | 9 | 9 |
+| Colinas do Tocantins | 7 | 7 |
+| Guaraí | 11 | 9 |
 
-Base SMP de 13/12/2026. O código IBGE vem do cadastro. As 363 posições estão dentro das divisas municipais do IBGE. Use python3 update.py estacoes_smp.zip e python3 validate.py. O MCP estacoes_municipio recebe ibge como texto de sete dígitos e operadora. A consulta estacoes_palmas continua disponível.
+Base SMP de 13/12/2026. O código IBGE vem do cadastro. Das 379 posições, 378 ficam dentro das divisas municipais do IBGE. A divergência de Guaraí está indicada no mapa. Use python3 update.py estacoes_smp.zip e python3 validate.py. O MCP estacoes_municipio recebe ibge como texto de sete dígitos e operadora. A consulta estacoes_palmas continua disponível.
 
 ### Imagens e atualização
 
@@ -138,3 +140,11 @@ Para conferir a base SMP, rode python3 limites.py na raiz após atualizar as est
 [Paraíso do Tocantins](https://psythinker2077.github.io/Sinal-Brasil-3D/?ibge=1716109) e [Miracema do Tocantins](https://psythinker2077.github.io/Sinal-Brasil-3D/?ibge=1713205) elevam o total a 385 registros em 363 posições. Indicadores de cobertura da Anatel de setembro de 2026. As prévias Sentinel-2 L2A de 12 e 2 de dezembro de 2026 têm cerca de 98% e 4% de nuvens na cena 22LGP de Paraíso e 100% e 12% na 22LGQ de Miracema. A base navegável continua sendo o mosaico de 2025.
 
 Em Palmas, abra **Vistas aéreas · 2018**. Cada foto leva à posição da câmera registrada no Wikimedia Commons, com aproximação e inclinação em 3D ou centralização em 2D. O ângulo é ilustrativo. As fotos históricas de Flávio André – MTUR (MTur Destinos) mostram a Praça dos Girassóis, a orla e o Memorial Coluna Prestes em 20 e 21 de março de 2018. Cada imagem remete à ficha de origem com a marca de domínio público (PDM) declarada pelo autor. As miniaturas são carregadas do Commons. As licenças do código não se aplicam às imagens.
+
+## 03.04 · Localização e raios
+
+No painel, ajuste o raio de 200 m a 5 km. A distância inicial de 500 m é ilustrativa e igual para todas as posições. Os discos representam distância horizontal, sem modelar a potência, a orientação das antenas ou o relevo. No mapa inclinado, os círculos aparecem em perspectiva. Use 2D para vê-los de cima.
+
+Em **Cores**, escolha **Por torre** para diferenciar pontos ou **Por operadora** para agrupar Claro, TIM e Vivo. Em locais com mais de um registro filtrado, a segunda opção usa âmbar. Os filtros preservam a cor individual de cada posição.
+
+[Colinas do Tocantins](https://psythinker2077.github.io/Sinal-Brasil-3D/?ibge=1705508) e [Guaraí](https://psythinker2077.github.io/Sinal-Brasil-3D/?ibge=1709302) elevam o total a 403 registros em 379 posições. A estação 1000840686 de Guaraí aparece fora da malha do IBGE e mantém a coordenada original até conferência. As cenas Sentinel-2 de 12/12/2026 têm cerca de 87% e 88% de nuvens. As alternativas de 09/12 para Colinas (22MGS) e 02/12 para Guaraí (22LGR) têm cerca de 40%. A quarta vista aérea de Palmas mostra o lago em março de 2018, com crédito de Flávio André – MTUR e ficha de origem no painel.

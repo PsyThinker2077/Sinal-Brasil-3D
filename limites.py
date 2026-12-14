@@ -12,7 +12,7 @@ def covers(p,g):
     return any(inside(p,poly[0]) and not any(inside(p,r) for r in poly[1:]) for poly in polys)
 
 limits={}
-for code in ['1721000','1702109','1709500','1718204','1716109','1713205']:
+for code in ['1721000','1702109','1709500','1718204','1716109','1713205','1705508','1709302']:
     url=f'https://servicodados.ibge.gov.br/api/v3/malhas/municipios/{code}?formato=application/vnd.geo+json&qualidade=maxima'
     raw=(Path(sys.argv[1],code+'.json').read_bytes() if len(sys.argv)>1 else urllib.request.urlopen(url,timeout=45).read())
     features=json.loads(raw)['features']
