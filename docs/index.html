@@ -25,11 +25,12 @@ select,button,#search{min-height:44px;font-size:16px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="explorer.css"><link rel="stylesheet" href="neon.css">
-<nav id="bar" aria-label="Visualização"><span id="mode">3D · GL</span><button id="expand" aria-expanded="false">Tela cheia</button></nav><div id="angles"><button id="flatAngle">2D</button><button id="highAngle">3D</button></div>
+<nav id="bar" aria-label="Visualização"><button id="base" disabled aria-pressed="false">Satélite</button><span id="mode">3D · GL</span><button id="expand" aria-expanded="false">Tela cheia</button></nav><div id="imagery" hidden><span id="tileState" role="status"></span> <a href="https://maps.eox.at/" target="_blank" rel="noopener">EOX::Maps</a> · <a href="https://cloudless.eox.at/" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH · Contains modified Copernicus Sentinel data 2025</div><div id="angles"><button id="flatAngle">2D</button><button id="highAngle">3D</button></div>
 <main id="map" aria-label="Mapa de Palmas"></main><aside>
 <header><div id="logo"></div><div><h1>Sinal Brasil</h1><small>MAPA 3D DE ESTAÇÕES MÓVEIS DO BRASIL</small></div></header>
 <div id="city" hidden></div>
 <select id="cities" aria-label="Município"></select>
+<label class="borderSwitch"><input type="checkbox" id="border" checked> Divisa municipal · IBGE</label>
 <p id="count" role="status"></p>
 <input id="search" type="search" placeholder="⌕   Buscar estação pelo número" aria-label="Número da estação">
 <h2>☷ &nbsp; Filtros</h2>
@@ -80,4 +81,4 @@ select,button,#search{min-height:44px;font-size:16px}
 <details><summary>Satélite · Sentinel-2</summary><p>Prévia regional Copernicus via Earth Search. Nuvens avaliadas na cena inteira.</p><a id="sources" target="_blank" rel="noopener">Cena de 12/12/2026</a><br><a id="recent" target="_blank" rel="noopener"></a></details><p><a href="https://informacoes.anatel.gov.br/paineis/outorga-e-licenciamento/estacoes-licenciadas">Fonte • Anatel SMP</a></p></aside>
 <script src="coverage.js"></script><script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="explorer.js"></script><script src="analysis.js"></script><script src="neon.js"></script></html>
+<script src="explorer.js"></script><script src="analysis.js"></script><script src="limits.js"></script><script src="neon.js"></script></html>

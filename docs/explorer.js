@@ -11,7 +11,7 @@ function flatStart(){
  $('map').replaceChildren()
  flat=L.map('map',{preferCanvas:true,zoomControl:false}).setView(latLng(view.center),view.zoom)
  L.control.zoom({position:'topright'}).addTo(flat)
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+ flat.baseTiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
   maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
  }).addTo(flat)
  flatGrid=L.geoJSON(null,{interactive:false,style:f=>({stroke:false,fillColor:f.properties.color,fillOpacity:.58})}).addTo(flat)
@@ -26,6 +26,7 @@ function flatStart(){
  $('probe').disabled=false
  flat.on("moveend",declutter)
  ready=true
+ setupSatellite()
  clearGrid()
  renderLayers()
  selectCentral()

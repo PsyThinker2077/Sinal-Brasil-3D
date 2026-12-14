@@ -41,3 +41,10 @@ main#map{position:absolute}
 #angles button{margin:1px 0;font-weight:700;background:#070e1f;color:white}
 #angles button.current{background:var(--mint);color:#061622}
 @media(max-width:700px){#angles{top:105px}}
+#bar #base{background:#58ffb3;color:#06112c;padding:7px 12px;min-height:36px;font-weight:750}
+#bar #base[aria-pressed=true]{background:#bd93ff}
+.borderSwitch{display:flex;gap:8px;align-items:center;font-size:13px;color:#ffdc7c;margin-top:8px}
+.satellite .leaflet-tile-pane{filter:none}
+#imagery{position:fixed;z-index:3;left:calc(var(--panel) + 12px);bottom:40px;max-width:min(360px,45vw);background:#050a1ee6;border-radius:8px;color:white;font-size:11px;padding:6px 9px}
+.wide #imagery{left:12px}
+@media(max-width:700px){#imagery{bottom:calc(52% + 26px);left:6px;max-width:75vw;font-size:10px}#bar #mode{display:none}.wide #imagery{bottom:30px}}

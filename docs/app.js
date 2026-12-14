@@ -170,7 +170,7 @@ try{
   map.addLayer({id:'area',source:'disks',type:'fill',paint:{'fill-color':['get','color'],'fill-opacity':.14}})
   map.addLayer({id:'tower',source:'pins',type:'fill-extrusion',paint:{'fill-extrusion-color':['get','color'],'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','height']}})
   map.on("moveend",declutter)
-  ready=true;clearGrid();renderLayers()
+  ready=true;setupSatellite();clearGrid();renderLayers()
   selectCentral()
   $('terrain').disabled=$('probe').disabled=false
   $('terrain').onchange=()=>{
@@ -217,3 +217,54 @@ $('highAngle').onclick=()=>map?.easeTo({pitch:58})
 $('highAngle').disabled=!map
 map?.on('pitchend',updateAngle)
 updateAngle()
+
+// WMTS Web Mercator. Ordem do serviço: linha e coluna.
+function setupSatellite(){
+ const url='https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg'
+ const button=$('base'),border=$('border'),shape=limits[ibge].shape
+ let photo,line,on=false
+ function loaded(){if(on&&$('tileState').textContent.startsWith('Carregando'))$('tileState').textContent=''}
+ function failed(){
+  if(on)$('tileState').textContent='Imagem parcial ou indisponível. Volte ao Neon. '
+ }
+ if(flat){
+  photo=L.tileLayer(url,{maxNativeZoom:14,maxZoom:19,updateWhenIdle:true}).on('tileerror',failed).on('tileload',loaded)
+  line=L.geoJSON(shape,{interactive:false,style:{color:'#ffdc7c',weight:2,dashArray:'6 5',fill:false}}).addTo(flat)
+ }else{
+  map.addSource('municipio',{type:'geojson',data:shape})
+  map.addLayer({id:'divisa',type:'line',source:'municipio',paint:{'line-color':'#ffdc7c','line-width':2,'line-dasharray':[3,2]}},'tower')
+  map.on('sourcedata',e=>{if(e.sourceId==='sat'&&e.tile?.state==='loaded')loaded()})
+  map.on('idle',loaded)
+  map.on('error',e=>{if(e.sourceId==='sat')failed()})
+ }
+ border.onchange=()=>{
+  if(flat)border.checked?line.addTo(flat):line.remove()
+  else map.setLayoutProperty('divisa','visibility',border.checked?'visible':'none')
+ }
+ function toggle(value){
+  on=value
+  $('tileState').textContent=on?'Carregando satélite… ':''
+  $('imagery').hidden=!on
+  document.body.classList.toggle('satellite',on)
+  button.setAttribute('aria-pressed',String(on))
+  button.textContent=on?'Neon':'Satélite'
+  if(flat){
+   if(on){flat.baseTiles.remove();photo.addTo(flat)}
+   else{photo.remove();flat.baseTiles.addTo(flat)}
+  }else{
+   if(on&&!map.getSource('sat')){
+    map.addSource('sat',{type:'raster',tiles:[url],tileSize:256,maxzoom:14})
+    map.addLayer({id:'satellite',type:'raster',source:'sat',paint:{'raster-fade-duration':150}},'heat')
+   }
+   map.setLayoutProperty('satellite','visibility',on?'visible':'none')
+   for(const layer of neonStyle.layers)if(layer.id!=='night')map.setLayoutProperty(layer.id,'visibility',on?'none':'visible')
+  }
+  const link=new URL(location.href)
+  if(on)link.searchParams.set('base','satelite')
+  else link.searchParams.delete('base')
+  if(location.protocol!=='file:')history.replaceState(null,'',link)
+ }
+ button.disabled=false
+ button.onclick=()=>toggle(!on)
+ if(new URLSearchParams(location.search).get('base')==='satelite')toggle(true)
+}
